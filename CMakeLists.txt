@@ -19,3 +19,5 @@ target_link_libraries (demo_autodiff PUBLIC nanoblas)
 add_executable(ch17 exercises/ch17.cpp)
 
 add_executable(ch17_implicit exercises/ch17_implicit.cpp)
+
+add_executable(ch17_steps exercises/ch17_steps.cpp)
