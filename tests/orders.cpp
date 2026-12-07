@@ -18,3 +18,11 @@ TEST_CASE("Spring orders over one revolution") {
   checkOrder(forward,1,512); checkOrder(backward,1,512);
   checkOrder(midpoint,2,512); checkOrder(cn,2,512);
 }
+
+#include "../exercises/functions.hpp"
+TEST_CASE("AD derivatives agree with analytic formulas") {
+  AutoDiff<1> x=Variable<0>(0.5);
+  auto expression=log(exp(x))/cos(x);
+  REQUIRE(expression.deriv()[0]==Approx(1/std::cos(.5)+.5*std::sin(.5)/std::pow(std::cos(.5),2)));
+  REQUIRE(legendre(3,x).deriv()[0]==Approx((15*.25-3)/2));
+}

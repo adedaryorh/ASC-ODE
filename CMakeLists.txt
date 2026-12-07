@@ -34,3 +34,5 @@ endif()
 add_executable(ch17_convergence exercises/ch17_convergence.cpp)
 
 add_executable(ch17_circuit exercises/ch17_circuit.cpp)
+
+add_executable(ch18 exercises/ch18.cpp)
