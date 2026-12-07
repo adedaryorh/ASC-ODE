@@ -26,3 +26,11 @@ TEST_CASE("AD derivatives agree with analytic formulas") {
   REQUIRE(expression.deriv()[0]==Approx(1/std::cos(.5)+.5*std::sin(.5)/std::pow(std::cos(.5),2)));
   REQUIRE(legendre(3,x).deriv()[0]==Approx((15*.25-3)/2));
 }
+
+TEST_CASE("AD pendulum Jacobian agrees with analytic formulas") {
+  PendulumAD pendulum(9.81);
+  Vector<> y={.4,.3}; Matrix<> jac(2,2);
+  pendulum.evaluateDeriv(y,jac);
+  REQUIRE(jac(0,0)==0); REQUIRE(jac(0,1)==1);
+  REQUIRE(jac(1,0)==Approx(-9.81*std::cos(.4))); REQUIRE(jac(1,1)==0);
+}
