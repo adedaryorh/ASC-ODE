@@ -34,3 +34,47 @@ TEST_CASE("AD pendulum Jacobian agrees with analytic formulas") {
   REQUIRE(jac(0,0)==0); REQUIRE(jac(0,1)==1);
   REQUIRE(jac(1,0)==Approx(-9.81*std::cos(.4))); REQUIRE(jac(1,1)==0);
 }
+
+#include "../src/explicitRK.hpp"
+TEST_CASE("Collocation and classical RK orders before roundoff dominates") {
+  auto rhs=std::make_shared<UnitSpring>();
+  auto rk4=classicalRK4(rhs);
+  checkOrder(rk4,4,32);
+  for(int s=1;s<=3;s++) {
+    Vector<> c(s),w(s);
+    GaussLegendre(c,w); auto [a,b]=computeABfromC(c);
+    ImplicitRungeKutta gauss(rhs,a,b,c);
+    checkOrder(gauss,2*s,16);
+    GaussRadau(c,w); auto [ar,br]=computeABfromC(c);
+    ImplicitRungeKutta radau(rhs,ar,br,c);
+    checkOrder(radau,2*s-1,s==1?512:32);
+  }
+}
+
+TEST_CASE("Collocation tableaux reproduce all integrated basis polynomials") {
+  for(bool radau : {false,true}) for(int s : {2,3}) {
+    Vector<> c(s),w(s);
+    if(radau) GaussRadau(c,w); else GaussLegendre(c,w);
+    auto [a,b]=computeABfromC(c);
+    // Independent reference: integrate each Lagrange cardinal polynomial.
+    for(int j=0;j<s;j++) {
+      std::vector<double> coefficients{1};
+      for(int k=0;k<s;k++) if(k!=j) {
+        std::vector<double> next(coefficients.size()+1);
+        for(size_t m=0;m<coefficients.size();m++) {
+          next[m]-=coefficients[m]*c(k)/(c(j)-c(k));
+          next[m+1]+=coefficients[m]/(c(j)-c(k));
+        }
+        coefficients=next;
+      }
+      auto integral=[&](double z) {
+        double result=0;
+        for(size_t m=0;m<coefficients.size();m++)
+          result+=coefficients[m]*std::pow(z,m+1)/(m+1);
+        return result;
+      };
+      REQUIRE(b(j)==Approx(integral(1)).margin(1e-13));
+      for(int i=0;i<s;i++) REQUIRE(a(i,j)==Approx(integral(c(i))).margin(1e-13));
+    }
+  }
+}

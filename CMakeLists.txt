@@ -38,3 +38,5 @@ add_executable(ch17_circuit exercises/ch17_circuit.cpp)
 add_executable(ch18 exercises/ch18.cpp)
 
 add_executable(ch18_pendulum exercises/ch18_pendulum.cpp)
+
+add_executable(ch19 exercises/ch19.cpp)
