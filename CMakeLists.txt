@@ -32,3 +32,5 @@ if(ASC_EXERCISE_TESTS)
 endif()
 
 add_executable(ch17_convergence exercises/ch17_convergence.cpp)
+
+add_executable(ch17_circuit exercises/ch17_circuit.cpp)
