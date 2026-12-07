@@ -52,3 +52,5 @@ add_executable(ch21 exercises/ch21.cpp)
 add_executable(ch21_energy exercises/ch21_energy.cpp)
 
 add_executable(ch21_verlet exercises/ch21_verlet.cpp)
+
+add_executable(ch21_dae exercises/ch21_dae.cpp)
