@@ -42,3 +42,5 @@ add_executable(ch18_pendulum exercises/ch18_pendulum.cpp)
 add_executable(ch19 exercises/ch19.cpp)
 
 add_executable(ch20 exercises/ch20.cpp)
+
+add_executable(ch20_orbit exercises/ch20_orbit.cpp)
