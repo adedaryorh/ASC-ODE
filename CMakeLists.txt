@@ -48,3 +48,5 @@ add_executable(ch20_orbit exercises/ch20_orbit.cpp)
 add_executable(ch20_oregonator exercises/ch20_oregonator.cpp)
 
 add_executable(ch21 exercises/ch21.cpp)
+
+add_executable(ch21_energy exercises/ch21_energy.cpp)
