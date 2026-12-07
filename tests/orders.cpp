@@ -87,3 +87,19 @@ TEST_CASE("Bogacki-Shampine shared stages have orders three and two") {
   ExplicitRungeKutta low(f,a,{7./24,.25,1./3,.125},{0,.5,.75,1});
   checkOrder(low,2,32);
 }
+
+#include "../mechsystem/verlet.hpp"
+TEST_CASE("Velocity Verlet order for a linear spring") {
+  struct Acceleration : NonlinearFunction {
+    size_t dimX() const override{return 1;}
+    size_t dimF() const override{return 1;}
+    void evaluate(VectorView<> x,VectorView<> f) const override {f(0)=-x(0);}
+    void evaluateDeriv(VectorView<>,MatrixView<double> j) const override {j(0,0)=-1;}
+  };
+  auto error=[](int n) {
+    Vector<> q={1},v={0};
+    SolveODE_Verlet(2*std::numbers::pi,n,q,v,std::make_shared<Acceleration>());
+    return std::hypot(q(0)-1,v(0));
+  };
+  REQUIRE(std::abs(std::log2(error(64)/error(128))-2)<.1);
+}
