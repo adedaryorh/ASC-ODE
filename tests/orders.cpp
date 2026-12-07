@@ -78,3 +78,12 @@ TEST_CASE("Collocation tableaux reproduce all integrated basis polynomials") {
     }
   }
 }
+
+#include "../src/adaptive.hpp"
+TEST_CASE("Bogacki-Shampine shared stages have orders three and two") {
+  auto f=std::make_shared<UnitSpring>();
+  BogackiShampine high(f); checkOrder(high,3,32);
+  Matrix<> a={{0,0,0,0},{.5,0,0,0},{0,.75,0,0},{2./9,1./3,4./9,0}};
+  ExplicitRungeKutta low(f,a,{7./24,.25,1./3,.125},{0,.5,.75,1});
+  checkOrder(low,2,32);
+}
