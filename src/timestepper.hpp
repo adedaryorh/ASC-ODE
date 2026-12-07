@@ -63,7 +63,19 @@ namespace ASC_ode
 
   
 
-}
+  class ImprovedEuler : public TimeStepper {
+    Vector<> midpoint, slope;
+  public:
+    explicit ImprovedEuler(std::shared_ptr<NonlinearFunction> rhs)
+      : TimeStepper(rhs), midpoint(rhs->dimX()), slope(rhs->dimF()) {}
+    void doStep(double tau, VectorView<> y) override {
+      m_rhs->evaluate(y, slope);
+      midpoint = y + (0.5*tau)*slope;
+      m_rhs->evaluate(midpoint, slope);
+      y += tau*slope;
+    }
+  };
 
+}
 
 #endif
