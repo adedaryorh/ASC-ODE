@@ -21,3 +21,14 @@ add_executable(ch17 exercises/ch17.cpp)
 add_executable(ch17_implicit exercises/ch17_implicit.cpp)
 
 add_executable(ch17_steps exercises/ch17_steps.cpp)
+
+option(ASC_EXERCISE_TESTS "Build Catch2 v2 exercise tests" OFF)
+if(ASC_EXERCISE_TESTS)
+  enable_testing()
+  find_package(Catch2 2 REQUIRED)
+  add_executable(ode_orders tests/orders.cpp)
+  target_link_libraries(ode_orders PRIVATE Catch2::Catch2)
+  add_test(NAME ode_orders COMMAND ode_orders)
+endif()
+
+add_executable(ch17_convergence exercises/ch17_convergence.cpp)
