@@ -38,3 +38,8 @@ build
 
 docs/_build
 demos/output*.txt
+
+# notebook and experiment outputs
+.ipynb_checkpoints/
+output*.txt
+__pycache__/
