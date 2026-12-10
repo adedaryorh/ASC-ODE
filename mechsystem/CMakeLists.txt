@@ -16,3 +16,5 @@ add_executable (test_mss_deriv test_mss_deriv.cpp)
 
 
 add_executable (test_verlet_chain test_verlet_chain.cpp)
+
+add_executable (test_constraints test_constraints.cpp)
