@@ -46,6 +46,9 @@ target_link_libraries (test_embedded PUBLIC nanoblas)
 add_executable (test_adaptive demos/test_adaptive.cpp)
 target_link_libraries (test_adaptive PUBLIC nanoblas)
 
+add_executable (test_arenstorf demos/test_arenstorf.cpp)
+target_link_libraries (test_arenstorf PUBLIC nanoblas)
+
 add_executable (demo_autodiff demos/demo_autodiff.cpp)
 target_link_libraries (demo_autodiff PUBLIC nanoblas)
 
