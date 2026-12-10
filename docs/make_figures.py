@@ -22,6 +22,11 @@ FIGURES = [
     (67, "# Source: our own experiment (stability function", "fig17_four_methods.png"),
     (73, "# Source: our code (plot)", "fig17_order_comparison.png"),
     (84, "# Source: our own experiment", "fig17_rc_stiff.png"),
+    (88, "# Source: our own plot", "fig18_numdiff_error.png"),
+    (110, "# Source: lecture exercise (plot), our code", "fig18_legendre.png"),
+    (119, "# Source: our own experiment", "fig18_pendulum_angles.png"),
+    (132, "# Source: our own plot", "fig19_orders_gauss_radau.png"),
+    (142, "# Source: lecture exercise, our own experiment", "fig19_explicit_rk_orders.png"),
 ]
 
 
