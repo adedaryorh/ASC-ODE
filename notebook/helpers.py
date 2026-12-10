@@ -58,3 +58,33 @@ def observed_order(taus, errors):
     """p = log2(e(tau) / e(tau/2)) for consecutive step sizes where tau is halved each time."""
     errors = np.asarray(errors, dtype=float)
     return np.log2(errors[:-1] / errors[1:])
+
+
+def excerpt(path, chunks, who, after=None):
+    """Print a reference to a source file and only the lines that carry the idea.
+
+    path:   file relative to the repository root, for example 'src/timestepper.hpp'
+    chunks: list of (start, end) texts; each chunk is the part of the file from `start` up to (not including) `end`.
+            The chunks are searched one after the other, so the same text can start two different chunks.
+    who:    'lecturer' or 'ours', printed in the reference line
+    after:  optional text; the search for the first chunk starts there (for example 'class ImprovedEuler')
+    """
+    text = (ROOT / path).read_text()
+    pos = text.index(after) if after else 0
+    print(f"// Full code: {path}  ({who})")
+    for k, (start, end) in enumerate(chunks):
+        a = text.index(start, pos)
+        b = text.index(end, a + len(start)) if end else len(text)
+        print(text[a:b].rstrip())
+        if k < len(chunks) - 1:
+            print("  // ...")
+        pos = b
+
+
+def excerpt_lines(path, pattern, who):
+    """Print a reference to a source file and only the lines that match the regular expression `pattern`."""
+    import re
+    print(f"// Full code: {path}  ({who}), lines containing '{pattern}':")
+    for line in (ROOT / path).read_text().splitlines():
+        if re.search(pattern, line):
+            print(line)
