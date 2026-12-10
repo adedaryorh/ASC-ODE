@@ -8,6 +8,7 @@ project:
   github: https://github.com/TUWien-ASC/ASC-ODE   # change to your fork
   toc:
     - file: intro.md
+    - file: chapter-17-graph-comparisons.ipynb
     # add more pages of your user manual here, e.g.
     # - file: timesteppers.md
 

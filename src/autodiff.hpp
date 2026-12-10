@@ -25,7 +25,6 @@ namespace ASC_ode
   template <typename T = double>
   auto derivative (T v, size_t /*index*/) { return T(0); }
 
-
   // value and gradient with respect to N independent variables.
   // T can be an AutoDiff again, then we get second derivatives.
   template <size_t N, typename T = double>
@@ -118,7 +117,42 @@ namespace ASC_ode
     return result;
   }
 
+  template<size_t N,class T>
+  auto operator-(const AutoDiff<N,T>& a,const AutoDiff<N,T>& b) {
+    AutoDiff<N,T> result(a.value()-b.value());
+    for(size_t i=0;i<N;i++) result.deriv()[i]=a.deriv()[i]-b.deriv()[i];
+    return result;
+  }
+  template<size_t N,class T>
+  auto operator/(const AutoDiff<N,T>& a,const AutoDiff<N,T>& b) {
+    AutoDiff<N,T> result(a.value()/b.value());
+    for(size_t i=0;i<N;i++)
+      result.deriv()[i]=(a.deriv()[i]-result.value()*b.deriv()[i])/b.value();
+    return result;
+  }
+  using std::exp;
+  using std::log;
 
-} // namespace ASC_ode
+  template<size_t N,class T>
+  AutoDiff<N,T> cos(const AutoDiff<N,T>& a) {
+    AutoDiff<N,T> result(cos(a.value()));
+    for(size_t i=0;i<N;i++) result.deriv()[i]=(T(-1)*sin(a.value()))*a.deriv()[i];
+    return result;
+  }
+
+  template<size_t N,class T>
+  AutoDiff<N,T> exp(const AutoDiff<N,T>& a) {
+    AutoDiff<N,T> result(exp(a.value()));
+    for(size_t i=0;i<N;i++) result.deriv()[i]=(result.value())*a.deriv()[i];
+    return result;
+  }
+
+  template<size_t N,class T>
+  AutoDiff<N,T> log(const AutoDiff<N,T>& a) {
+    AutoDiff<N,T> result(log(a.value()));
+    for(size_t i=0;i<N;i++) result.deriv()[i]=(T(1)/a.value())*a.deriv()[i];
+    return result;
+  }
+}
 
 #endif
