@@ -25,6 +25,9 @@ target_link_libraries (test_ad_ops PUBLIC nanoblas)
 add_executable (test_ad_edges demos/test_ad_edges.cpp)
 target_link_libraries (test_ad_edges PUBLIC nanoblas)
 
+add_executable (test_legendre demos/test_legendre.cpp)
+target_link_libraries (test_legendre PUBLIC nanoblas)
+
 add_executable (demo_autodiff demos/demo_autodiff.cpp)
 target_link_libraries (demo_autodiff PUBLIC nanoblas)
 
