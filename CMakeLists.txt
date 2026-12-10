@@ -37,6 +37,9 @@ target_link_libraries (test_rk PUBLIC nanoblas)
 add_executable (test_erk demos/test_erk.cpp)
 target_link_libraries (test_erk PUBLIC nanoblas)
 
+add_executable (test_gauss demos/test_gauss.cpp)
+target_link_libraries (test_gauss PUBLIC nanoblas)
+
 add_executable (demo_autodiff demos/demo_autodiff.cpp)
 target_link_libraries (demo_autodiff PUBLIC nanoblas)
 
