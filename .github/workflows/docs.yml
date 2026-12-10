@@ -5,7 +5,7 @@
 name: Documentation
 on:
   push:
-    branches: [main]
+    branches: [main, devel]
   workflow_dispatch:     # allows to start it by hand in the Actions tab
 
 env:
