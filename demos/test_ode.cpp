@@ -38,7 +38,7 @@ public:
 };
 
 
-// optional command line:  test_ode [steps] [tend] [method]    (method: EE, IE or G3; default 100, 4 pi, G3)
+// optional command line:  test_ode [steps] [tend] [method]    (method: EE, IM, IE or G3; default 100, 4 pi, G3)
 int main(int argc, char ** argv)
 {
   int steps = (argc > 1) ? std::stoi(argv[1]) : 100;
@@ -54,6 +54,8 @@ int main(int argc, char ** argv)
   std::shared_ptr<TimeStepper> stepper;
   if (method == "EE")
     stepper = std::make_shared<ExplicitEuler>(rhs);
+  else if (method == "IM")
+    stepper = std::make_shared<ImprovedEuler>(rhs);
   else if (method == "IE")
     stepper = std::make_shared<ImplicitEuler>(rhs);
   else
