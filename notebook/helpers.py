@@ -60,7 +60,7 @@ def observed_order(taus, errors):
     return np.log2(errors[:-1] / errors[1:])
 
 
-def excerpt(path, chunks, who, after=None):
+def excerpt(path, chunks, who, after=None, rev=None):
     """Print a reference to a source file and only the lines that carry the idea.
 
     path:   file relative to the repository root, for example 'src/timestepper.hpp'
@@ -68,10 +68,14 @@ def excerpt(path, chunks, who, after=None):
             The chunks are searched one after the other, so the same text can start two different chunks.
     who:    'lecturer' or 'ours', printed in the reference line
     after:  optional text; the search for the first chunk starts there (for example 'class ImprovedEuler')
+    rev:    optional git commit; then the file is read as it was in that commit (the text then stays the same later)
     """
-    text = (ROOT / path).read_text()
+    if rev:
+        text = subprocess.run(['git', 'show', f'{rev}:{path}'], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    else:
+        text = (ROOT / path).read_text()
     pos = text.index(after) if after else 0
-    print(f"// Full code: {path}  ({who})")
+    print(f"// Full code: {path}  ({who}{', commit ' + rev if rev else ''})")
     for k, (start, end) in enumerate(chunks):
         a = text.index(start, pos)
         b = text.index(end, a + len(start)) if end else len(text)
