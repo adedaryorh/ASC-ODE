@@ -22,6 +22,8 @@ project:
     - file: mass-spring.md
     - file: constraints.md
     - file: structures.md
+    - file: visualizations-3d.md
+    - file: cheatsheet.md
     - file: intro.md
     # more pages are added here, one page per section of the lecture notes
 

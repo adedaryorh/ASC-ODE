@@ -14,9 +14,18 @@ one page per section, and every page says what the lecture asks, what we did, an
 |---|---|---|
 | [Installation and running](install.md) | 14 | build the library, run the programs, set up the notebook |
 | [The ASC-ODE library](intro.md) | 14 | the small demo of the lecturer |
+| [Theory and simple methods](theory.md) | 15, 16 | direction field, Lipschitz, order, round-off, stability, oscillator |
+| [Implementing time-stepping methods](timestepping.md) | 17 | explicit and implicit Euler, our improved Euler and Crank-Nicolson, order, RC circuit |
+| [Automatic differentiation](autodiff.md) | 18 | numerical differentiation, AutoDiff, Legendre polynomials, pendulum |
+| [Runge-Kutta methods](runge-kutta.md) | 19 | Gauss-Legendre and Radau IIA, orders, Gauss points, our explicit RK |
+| [Automatic step-size control](step-control.md) | 20 | embedded pairs, tolerance, Arenstorf orbit, Oregonator, Newton tolerance finding |
+| [Newmark and Störmer-Verlet](newmark-verlet.md) | 21.1, 21.2 | energy, long pendulum run |
+| [Mass-spring system, Newton gravity](mass-spring.md) | 21.3, 21.4 | pybind11, exact derivative, orbits |
+| [Constraints](constraints.md) | 21.5, 21.8 | pendulum as DAE, rods, chain |
+| [Stability limit, crane, spinning top](structures.md) | 21.7, 21.9, 21.10 | Verlet limit, vibration, precession |
+| [Interactive 3D views](visualizations-3d.md) | 21 | animations of the examples |
+| [Cheatsheet](cheatsheet.md) | all | which method for which situation |
 
-*More pages follow: time-stepping methods (17), automatic differentiation (18), Runge-Kutta methods (19), automatic step-size control (20)
-and mechanical systems (21), with an interactive 3D page.*
 
 ## Methods in the library (with our additions)
 
