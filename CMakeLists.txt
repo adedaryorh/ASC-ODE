@@ -55,6 +55,9 @@ target_link_libraries (test_pair PUBLIC nanoblas)
 add_executable (test_oregonator demos/test_oregonator.cpp)
 target_link_libraries (test_oregonator PUBLIC nanoblas)
 
+add_executable (test_newmark demos/test_newmark.cpp)
+target_link_libraries (test_newmark PUBLIC nanoblas)
+
 add_executable (demo_autodiff demos/demo_autodiff.cpp)
 target_link_libraries (demo_autodiff PUBLIC nanoblas)
 
