@@ -5,9 +5,9 @@ project:
   subtitle: Team 07, Numerical Simulation and Scientific Computing I
   description: Time-stepping methods, automatic differentiation, Runge-Kutta methods, step-size control and mechanical systems for the ASC-ODE library
   authors:
+    - name: Abdulahi Adedayo
     - name: Dominik Josic
     - name: Melis Yagmur Turkeli
-    - name: Abdulahi Adedayo
     - name: Yagiz Kaan Turkeli
   github: https://github.com/adedaryorh/ASC-ODE
   toc:

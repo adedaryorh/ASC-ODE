@@ -51,4 +51,4 @@ one page per section, and every page says what the lecture asks, what we did, an
 
 ## Authors
 
-Dominik Josic, Melis Yagmur Turkeli, Abdulahi Adedayo, Yagiz Kaan Turkeli.
+In alphabetical order of the last name: Abdulahi Adedayo, Dominik Josic, Melis Yagmur Turkeli, Yagiz Kaan Turkeli.
