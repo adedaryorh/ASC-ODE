@@ -1,0 +1,43 @@
+"""Extract the figures of the documentation from the outputs of notebook/ODE_exercises.ipynb.
+
+Usage (from the docs folder):  python make_figures.py
+Every entry is (cell index, first characters of the cell source, file name): the check of the source avoids
+taking a wrong figure when cells are added to the notebook (then the index must be updated here).
+"""
+import base64
+import sys
+from pathlib import Path
+
+import nbformat
+
+NOTEBOOK = Path(__file__).resolve().parent.parent / "notebook" / "ODE_exercises.ipynb"
+OUT = Path(__file__).resolve().parent / "pictures"
+
+FIGURES = [
+    (15, "# Source: lecture idea", "fig16_order.png"),
+    (19, "# Source: our own addition (plot code), g(z)", "fig16_stability_regions.png"),
+    (23, "# Source: lecture statement, our code. The oscillator", "fig16_oscillator.png"),
+    (40, "# Source: our own experiment (idea from the exercise)", "fig17_explicit_euler_long.png"),
+    (53, "# Source: our own experiment (idea from the exercise)", "fig17_implicit_euler_long.png"),
+    (67, "# Source: our own experiment (stability function", "fig17_four_methods.png"),
+    (73, "# Source: our code (plot)", "fig17_order_comparison.png"),
+    (84, "# Source: our own experiment", "fig17_rc_stiff.png"),
+]
+
+
+def main():
+    nb = nbformat.read(NOTEBOOK, 4)
+    OUT.mkdir(exist_ok=True)
+    for index, prefix, name in FIGURES:
+        cell = nb.cells[index]
+        if not cell.source.startswith(prefix):
+            sys.exit(f"cell {index} does not start with {prefix!r}: update make_figures.py")
+        images = [o.data["image/png"] for o in cell.outputs if o.output_type == "display_data" and "image/png" in o.data]
+        if not images:
+            sys.exit(f"cell {index} has no figure (run the notebook first)")
+        (OUT / name).write_bytes(base64.b64decode(images[0]))
+        print(f"{name}: cell {index}, {len(images[0]) * 3 // 4 // 1000} kB")
+
+
+if __name__ == "__main__":
+    main()

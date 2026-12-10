@@ -13,6 +13,8 @@ project:
   toc:
     - file: index.md
     - file: install.md
+    - file: theory.md
+    - file: timestepping.md
     - file: intro.md
     # more pages are added here, one page per section of the lecture notes
 
