@@ -2,14 +2,19 @@
 version: 1
 project:
   title: ASC-ODE
-  description: A C++ library for solving ordinary differential equations
+  subtitle: Team 07, Numerical Simulation and Scientific Computing I
+  description: Time-stepping methods, automatic differentiation, Runge-Kutta methods, step-size control and mechanical systems for the ASC-ODE library
   authors:
-    - name: Your Name            # put your names here
-  github: https://github.com/TUWien-ASC/ASC-ODE   # change to your fork
+    - name: Dominik Josic
+    - name: Melis Yagmur Turkeli
+    - name: Abdulahi Adedayo
+    - name: Yagiz Kaan Turkeli
+  github: https://github.com/adedaryorh/ASC-ODE
   toc:
+    - file: index.md
+    - file: install.md
     - file: intro.md
-    # add more pages of your user manual here, e.g.
-    # - file: timesteppers.md
+    # more pages are added here, one page per section of the lecture notes
 
 site:
   template: book-theme
