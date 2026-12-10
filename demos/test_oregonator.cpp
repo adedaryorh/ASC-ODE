@@ -70,9 +70,36 @@ public:
 //                                             ra2_ra3 (Radau IIA 2 + 3)
 //        prints  accepted  rejected  newton_failed  c1 ... c5 at tend
 //   test_oregonator traj METHOD rtol [tend]   prints  t  c1 ... c5  tau  for every accepted step
+//   test_oregonator diff tau                  one step of implicit Euler and of 2-stage Radau IIA from the start values:
+//                                             prints  max difference of the two results   max change of implicit Euler
 int main(int argc, char ** argv)
 {
   std::cout << std::setprecision(10);
+
+  if (argc > 2 && std::string(argv[1]) == "diff")
+  {
+    // one step of size tau from the start values with implicit Euler and with 2-stage Radau IIA;
+    // prints  max_k |y_Euler,k - y_Radau,k|  and  max_k |y_Euler,k - y_start,k|  (how much Euler moved)
+    double tau = std::stod(argv[2]);
+    auto rhs = std::make_shared<Oregonator>();
+    Vector<> c(2), w(2);
+    GaussRadau(c, w);
+    auto [a, b] = computeABfromC(c);
+    ImplicitEuler euler(rhs);
+    ImplicitRungeKutta radau(rhs, a, b, c);
+    Vector<> y0 = { 0.05, 1e-4, 1e-10, 0.1, 1e-4 }, y1 = y0, y2 = y0;
+    euler.doStep(tau, y1);
+    radau.doStep(tau, y2);
+    double diff = 0, moved = 0;
+    for (int k = 0; k < 5; k++)
+    {
+      diff = std::max(diff, std::abs(y1(k) - y2(k)));
+      moved = std::max(moved, std::abs(y1(k) - y0(k)));
+    }
+    std::cout << diff << " " << moved << std::endl;
+    return 0;
+  }
+
   int arg = 1;
   bool traj = (argc > 1 && std::string(argv[1]) == "traj");
   if (traj) arg++;
