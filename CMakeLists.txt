@@ -31,6 +31,9 @@ target_link_libraries (test_legendre PUBLIC nanoblas)
 add_executable (test_pendulum demos/test_pendulum.cpp)
 target_link_libraries (test_pendulum PUBLIC nanoblas)
 
+add_executable (test_rk demos/test_rk.cpp)
+target_link_libraries (test_rk PUBLIC nanoblas)
+
 add_executable (demo_autodiff demos/demo_autodiff.cpp)
 target_link_libraries (demo_autodiff PUBLIC nanoblas)
 
