@@ -1,5 +1,7 @@
 #include <iostream>
 #include <fstream>
+#include <iomanip>
+#include <string>
 #include <numbers>
 
 #include <nonlinfunc.hpp>
@@ -36,26 +38,34 @@ public:
 };
 
 
-int main()
+// optional command line:  test_ode [steps] [tend] [method]    (method: EE, IE or G3; default 100, 4 pi, G3)
+int main(int argc, char ** argv)
 {
-  double tend = 4*std::numbers::pi;
-  int steps = 100;
+  int steps = (argc > 1) ? std::stoi(argv[1]) : 100;
+  double tend = (argc > 2) ? std::stod(argv[2]) : 4*std::numbers::pi;
+  std::string method = (argc > 3) ? argv[3] : "G3";
   double tau = tend/steps;
+  std::cout << std::setprecision(15);
 
   Vector<> y = { 1, 0 };  // initializer list
   auto rhs = std::make_shared<MassSpring>(1.0, 1.0);
 
-  // choose one of the time-stepping methods:
+  // choose one of the time-stepping methods (EE and IE as in the lecture, G3 is the default of the demo):
+  std::shared_ptr<TimeStepper> stepper;
+  if (method == "EE")
+    stepper = std::make_shared<ExplicitEuler>(rhs);
+  else if (method == "IE")
+    stepper = std::make_shared<ImplicitEuler>(rhs);
+  else
+  {
+    // 3-stage Gauss-Legendre, points tabulated, compute a and b
+    auto [Gauss3a,Gauss3b] = computeABfromC (Gauss3c);
+    stepper = std::make_shared<ImplicitRungeKutta>(rhs, Gauss3a, Gauss3b, Gauss3c);
+  }
 
-  // ExplicitEuler stepper(rhs);
-  // ImplicitEuler stepper(rhs);
-
+  // other methods of the demo:
   // 2-stage Gauss-Legendre, tabulated Butcher tableau
   // ImplicitRungeKutta stepper(rhs, Gauss2a, Gauss2b, Gauss2c);
-
-  // 3-stage Gauss-Legendre, points tabulated, compute a and b
-  auto [Gauss3a,Gauss3b] = computeABfromC (Gauss3c);
-  ImplicitRungeKutta stepper(rhs, Gauss3a, Gauss3b, Gauss3c);
 
   /*
   // Gauss-Legendre of arbitrary order
@@ -82,7 +92,7 @@ int main()
 
   for (int i = 0; i < steps; i++)
   {
-     stepper.doStep(tau, y);
+     stepper->doStep(tau, y);
 
      std::cout << (i+1) * tau << "  " << y(0) << " " << y(1) << std::endl;
      outfile << (i+1) * tau << "  " << y(0) << " " << y(1) << std::endl;
