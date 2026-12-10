@@ -92,3 +92,78 @@ def excerpt_lines(path, pattern, who):
     for line in (ROOT / path).read_text().splitlines():
         if re.search(pattern, line):
             print(line)
+
+
+def mss_view(mss, width=600, height=400, radius=0.12):
+    """pythreejs view of a MassSpringSystem3d (like the lecturer's mass_spring.ipynb):
+    red spheres = masses, blue spheres = fixed points, cyan lines = springs, z axis up.
+    Returns (renderer, update). Call update() after simulate() to move the picture."""
+    from pythreejs import (Mesh, SphereBufferGeometry, MeshStandardMaterial, LineSegmentsGeometry, LineMaterial,
+                           LineSegments2, AxesHelper, PerspectiveCamera, DirectionalLight, AmbientLight, Scene,
+                           OrbitControls, Renderer)
+    masses = [Mesh(SphereBufferGeometry(radius, 16, 16), MeshStandardMaterial(color='red'), position=tuple(m.pos))
+              for m in mss.masses]
+    fixes = [Mesh(SphereBufferGeometry(radius, 16, 16), MeshStandardMaterial(color='blue'), position=tuple(f.pos))
+             for f in mss.fixes]
+
+    def spring_positions():
+        return [[mss[s.connectors[0]].pos, mss[s.connectors[1]].pos] for s in mss.springs]
+
+    springs = LineSegments2(LineSegmentsGeometry(positions=spring_positions()), LineMaterial(linewidth=3, color='cyan'))
+    camera = PerspectiveCamera(position=[4, 3, 3], up=[0, 0, 1], aspect=width / height)
+    scene = Scene(children=[*masses, *fixes, springs, AxesHelper(1), camera,
+                            DirectionalLight(position=[0, 10, 10]), AmbientLight()])
+    renderer = Renderer(camera=camera, scene=scene, controls=[OrbitControls(controlling=camera)],
+                        width=width, height=height)
+
+    def update():
+        for m, mesh in zip(mss.masses, masses):
+            mesh.position = tuple(m.pos)
+        springs.geometry = LineSegmentsGeometry(positions=spring_positions())
+
+    return renderer, update
+
+
+def write_orbit_html(path, frames, links, title, radius=0.1, fps=30):
+    """Write a standalone html file (three.js from a CDN, no Python needed) that plays an animation:
+    frames has the shape (number of frames, number of masses, 3), links is a list of pairs (i, j) drawn as lines."""
+    import json
+    data = json.dumps({"frames": np.round(np.asarray(frames), 5).tolist(), "links": links, "radius": radius, "fps": fps})
+    page = """<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>html,body{margin:0;height:100%;background:#101018;color:#ddd;font-family:sans-serif}
+#info{position:absolute;left:8px;top:6px;font-size:13px}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
+<body><div id="info">__TITLE__ (drag to rotate, wheel to zoom)</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const D = __DATA__;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+camera.up.set(0, 0, 1); camera.position.set(3, 2.5, 2);
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
+new OrbitControls(camera, renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const light = new THREE.DirectionalLight(0xffffff, 1.2); light.position.set(3, 5, 8); scene.add(light);
+scene.add(new THREE.AxesHelper(1));
+const balls = D.frames[0].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(D.radius, 24, 16),
+  new THREE.MeshStandardMaterial({color: 0xff4040})); scene.add(m); return m; });
+const lines = D.links.map(() => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+  const l = new THREE.Line(g, new THREE.LineBasicMaterial({color: 0x40e0e0})); scene.add(l); return l; });
+function show(k) {
+  const f = D.frames[k];
+  balls.forEach((b, i) => b.position.set(f[i][0], f[i][1], f[i][2]));
+  lines.forEach((l, n) => { const [i, j] = D.links[n];
+    l.geometry.setFromPoints([new THREE.Vector3(...f[i]), new THREE.Vector3(...f[j])]); });
+}
+const t0 = performance.now();
+renderer.setAnimationLoop(() => { show(Math.floor((performance.now() - t0) / 1000 * D.fps) % D.frames.length); renderer.render(scene, camera); });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script></body></html>"""
+    page = page.replace("__TITLE__", title).replace("__DATA__", data)
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(page, encoding="utf-8")
