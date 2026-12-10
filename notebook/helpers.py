@@ -4,6 +4,7 @@ The C++ programs print numbers in columns (for example: time, position, velocity
 numpy array, one row per printed line, so a notebook cell can plot them or compute errors.
 """
 import subprocess
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +12,8 @@ import numpy as np
 # repository root = the folder above notebook/
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
+# the programs write an output file into their working directory; a temp folder on the Linux disk is much faster than the Windows disk
+RUNDIR = Path(tempfile.gettempdir())
 
 
 def build():
@@ -26,7 +29,7 @@ def build():
 def run(program, *args):
     """Run build/<program> with the given inputs and return its printed numbers as a 2D numpy array."""
     exe = BUILD / program
-    r = subprocess.run([str(exe), *map(str, args)], capture_output=True, text=True, cwd=BUILD)
+    r = subprocess.run([str(exe), *map(str, args)], capture_output=True, text=True, cwd=RUNDIR)
     if r.returncode != 0:
         raise RuntimeError(f"{program} {' '.join(map(str, args))} failed:\n{r.stderr or r.stdout}")
     rows = []
@@ -36,6 +39,19 @@ def run(program, *args):
         except ValueError:
             pass  # skip text lines such as headers
     return np.array(rows)
+
+
+def solve(problem, method, steps, tend, param=1.0):
+    """Run build/ode_experiment (the lecture's time steppers) and return (data, seconds).
+
+    data has one row per time point: t, then the state. seconds = time used for the time stepping only."""
+    exe = BUILD / "ode_experiment"
+    r = subprocess.run([str(exe), problem, method, str(steps), repr(float(tend)), repr(float(param))],
+                       capture_output=True, text=True, cwd=RUNDIR)
+    if r.returncode != 0:
+        raise RuntimeError(f"ode_experiment {problem} {method} failed:\n{r.stderr or r.stdout}")
+    seconds = float(r.stderr.split("# seconds")[1].split()[0])
+    return np.array([[float(x) for x in line.split()] for line in r.stdout.splitlines()]), seconds
 
 
 def observed_order(taus, errors):
