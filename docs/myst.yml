@@ -18,6 +18,10 @@ project:
     - file: autodiff.md
     - file: runge-kutta.md
     - file: step-control.md
+    - file: newmark-verlet.md
+    - file: mass-spring.md
+    - file: constraints.md
+    - file: structures.md
     - file: intro.md
     # more pages are added here, one page per section of the lecture notes
 

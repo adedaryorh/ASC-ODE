@@ -1,0 +1,57 @@
+# 21.7, 21.9, 21.10 Stability limit, crane and spinning top
+
+*Source: lecture notes, section 21 (exercises). The programs and experiments are ours. Notebook: sections 21.7, 21.9 and 21.10 of
+[`notebook/ODE_exercises.ipynb`](https://github.com/adedaryorh/ASC-ODE/blob/kaan/notebook/ODE_exercises.ipynb).*
+
+## 21.7 Stability limit of Störmer-Verlet for a chain
+
+For $\ddot x=-Ax$ Störmer-Verlet is stable if $\omega\tau\le2$ for every eigenfrequency, so $\tau_{\max}=2/\sqrt{\lambda_{\max}}$ with $\lambda_{\max}$ the largest eigenvalue of the Jacobian.
+For a chain of $ masses with stiffness $ and mass $: $\lambda_{\max}=\frac{4k}{m}\sin^2\frac{n\pi}{2(n+1)}$, so $\tau_{\max}\to1/\sqrt{k/m}$ for long chains.
+
+| n | 2 | 4 | 8 | 16 | 32 |
+|---|---|---|---|---|---|
+| $\lambda_{\max}$ (exact Jacobian = formula) | 30.0 | 36.18 | 38.79 | 39.66 | 39.91 |
+| $\tau_{\max}$ | 0.3651 | 0.3325 | 0.3211 | 0.3176 | 0.3166 |
+
+For every $ Verlet is stable at 0.99 and unstable at 1.01 times $\tau_{\max}$ (resolution 1 %). This was also the real test of our exact Jacobian from 21.3.
+
+```{image} pictures/fig21_verlet_stability.png
+:alt: Verlet around the stability limit
+:width: 85%
+:align: center
+```
+
+## 21.9 A crane made of beams: vibration
+
+A flat truss fixed at two wall points and reaching to =4$, built from springs with the rest length of the start shape (diagonals prevent shearing), a heavy load at the tip.
+The tip oscillates like a single mass on the elastic truss: the frequency from the simulation against $\sqrt{g/\delta}$ ($\delta$ the static sag):
+
+| stiffness $ | static sag | $\omega$ measured | $\sqrt{g/\delta}$ |
+|---|---|---|---|
+| \cdot10^4$ | 0.832 | 3.371 | 3.433 |
+| \cdot10^4$ | 0.456 | 4.629 | 4.639 |
+
+A stiffer truss vibrates faster, $\omega\propto\sqrt k$. (With =10^5$ Newton's method did not converge; we did not investigate this.)
+
+```{image} pictures/fig21_crane.png
+:alt: vibration of the crane
+:width: 85%
+:align: center
+```
+
+## 21.10 A spinning top
+
+A rigid body from 3 masses and 6 distance constraints with a fixed pivot, spinning and in gravity. A fast top precesses with $\Omega=Mgh/(I_s\omega_s)$:
+
+| spin $\omega_0$ | $\Omega$ measured / formula | tilt of the axis | relative energy change |
+|---|---|---|---|
+| 40 | 1.087 / 0.981 | 30.0 to 38.8 degrees | .9\cdot10^{-4}$ |
+| 80 | 0.502 / 0.490 | 30 to 31.7 degrees | below 0^{-3}$ |
+
+The rate does not depend on the time step (0.001 and 0.0005 give the same). With $\omega_0=12$ the top falls over (the spin is too small compared with the torque of the weight): that is physics, not a bug.
+
+```{image} pictures/fig21_spinning_top.png
+:alt: spinning top, precession
+:width: 85%
+:align: center
+```

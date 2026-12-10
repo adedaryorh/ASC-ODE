@@ -30,6 +30,16 @@ FIGURES = [
     (156, "# Source: lecture exercise, our own experiment", "fig20_tolerance.png"),
     (161, "# Source: lecture exercise, our own experiment", "fig20_arenstorf.png"),
     (173, "# Source: lecture exercise, our own experiment", "fig20_oregonator.png"),
+    (184, "# Source: lecture statement (energy", "fig21_newmark_energy.png"),
+    (193, "# Source: lecture exercise, our own experiment", "fig21_pendulum_1000_periods.png"),
+    (202, "# Source: our own check of the lecture", "fig21_hanging_mass.png"),
+    (213, "# Source: our own addition (physics), lecture method", "fig21_two_body_orbit.png"),
+    (222, "# Source: lecture exercise, our own experiment", "fig21_pendulum_dae.png"),
+    (234, "# Source: our own addition", "fig21_verlet_stability.png"),
+    (241, "# Source: our own experiment (lecture exercise: replace", "fig21_rods_vs_springs.png"),
+    (245, "# Source: our own experiment (lecture exercise: extend", "fig21_chain_of_rods.png"),
+    (250, "# Source: our own experiment", "fig21_crane.png"),
+    (254, "# Source: our own experiment", "fig21_spinning_top.png"),
 ]
 
 
