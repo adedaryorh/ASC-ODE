@@ -59,9 +59,13 @@ class MassSpringSystem
   std::vector<Mass<D>> m_masses;
   std::vector<Spring> m_springs;
   Vec<D> m_gravity=0.0;
+  double m_newtonG = 0.0;   // gravitational constant G of the attraction between masses; 0 = no attraction
 public:
   void setGravity (Vec<D> gravity) { m_gravity = gravity; }
   Vec<D> getGravity() const { return m_gravity; }
+
+  void setNewtonG (double G) { m_newtonG = G; }
+  double getNewtonG() const { return m_newtonG; }
 
   Connector addFix (Fix<D> p)
   {
@@ -155,6 +159,21 @@ public:
     for (size_t i = 0; i < mss.masses().size(); i++)
       fmat.row(i) = mss.masses()[i].mass*mss.getGravity();
 
+    // Newton gravity between every pair of masses (i<j):
+    //   force on i = + G m_i m_j (x_j - x_i) / |x_j - x_i|^3,  force on j = the same with opposite sign
+    if (mss.getNewtonG() != 0.0)
+      for (size_t i = 0; i < mss.masses().size(); i++)
+        for (size_t j = i+1; j < mss.masses().size(); j++)
+          {
+            Vec<D> xi = xmat.row(i);
+            Vec<D> xj = xmat.row(j);
+            double dist = norm(xj-xi);
+            double factor = mss.getNewtonG() * mss.masses()[i].mass * mss.masses()[j].mass / (dist*dist*dist);
+            Vec<D> force = factor * (xj-xi);
+            fmat.row(i) += force;
+            fmat.row(j) -= force;
+          }
+
     for (auto spring : mss.springs())
       {
         auto [c1,c2] = spring.connectors;
@@ -183,10 +202,10 @@ public:
   // Exact derivative of the spring forces (exercise of the lecture). Gravity is constant and has no derivative.
   // For one spring with ends p1, p2:  r = |p2-p1|, u = (p2-p1)/r, force on mass 1:  F1 = k (r-l) u,  F2 = -F1.
   //   J := dF1/dp2 = k u u^T + k (r-l)/r (I - u u^T),   dF1/dp1 = -J,   dF2/dp2 = -J,   dF2/dp1 = +J.
-  // Every block is divided by the mass of its row.
+  // Every block is divided by the mass of its row. With Newton gravity switched on we use the numerical derivative.
   virtual void evaluateDeriv (VectorView<double> x, MatrixView<double> df) const override
   {
-    if (!useExactDerivative)
+    if (!useExactDerivative || mss.getNewtonG() != 0.0)
       {
         evaluateDerivNumerical (x, df);
         return;
