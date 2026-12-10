@@ -1,7 +1,9 @@
 #ifndef ADAPTIVE_HPP
 #define ADAPTIVE_HPP
 
+#include <algorithm>
 #include <cmath>
+#include <functional>
 #include <memory>
 #include <stdexcept>
 
@@ -77,6 +79,64 @@ namespace ASC_ode {
     // a TimeStepper step without the estimate
     void doStep(double tau, VectorView<double> y) override { doStepWithError(tau, y); }
   };
+
+
+  // numbers of accepted and rejected steps: the main measure of efficiency
+  struct AdaptiveStatistics
+  {
+    int accepted = 0;
+    int rejected = 0;
+  };
+
+  // Solves y' = f(y) from t = 0 to tend with automatic step-size control (section 20).
+  // tau is the first step, tol the tolerance: a step is accepted if errest <= tau * tol,
+  // i.e. the error per unit time is about tol. The callback is called after every accepted step.
+  inline AdaptiveStatistics SolveODE_Adaptive (EmbeddedTimeStepper & stepper,
+                                               double tend, double tau, double tol,
+                                               VectorView<double> y,
+                                               std::function<void(double,VectorView<double>)> callback = nullptr)
+  {
+    AdaptiveStatistics stat;
+    Vector<> y1(y.size());
+    double t = 0;
+    int p = stepper.order();
+
+    while (t < tend)
+    {
+      tau = std::min(tau, tend - t);          // do not step beyond tend
+      y1 = y;
+      double errest;
+      try
+      {
+        errest = stepper.doStepWithError(tau, y1);
+      }
+      catch (std::exception & e)              // Newton did not converge: smaller step, y is untouched
+      {
+        stat.rejected++;
+        tau *= 0.5;
+        if (tau < 1e-14) throw std::runtime_error("SolveODE_Adaptive: time-step too small");
+        continue;
+      }
+
+      // new step from errest ~ tau^(p+1): aim at errest = 0.5 * tau_new * tol, change limited to [0.2, 5]
+      double factor = (errest > 0) ? std::pow(0.5 * tau * tol / errest, 1.0 / p) : 5.0;
+      factor = std::min(5.0, std::max(0.2, factor));
+
+      if (errest <= tau * tol)
+      {
+        t += tau;                              // accept the step, continue with the more accurate solution
+        y = y1;
+        stat.accepted++;
+        if (callback) callback(t, y);
+      }
+      else
+        stat.rejected++;                       // reject: y stays, repeat with a smaller step
+
+      tau *= factor;
+      if (tau < 1e-14) throw std::runtime_error("SolveODE_Adaptive: time-step too small");
+    }
+    return stat;
+  }
 
 
   // Bogacki-Shampine pair of orders 3 and 2 (last row of a equals b: "first same as last")
