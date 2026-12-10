@@ -12,6 +12,22 @@
 namespace ASC_ode {
   using namespace nanoblas;
 
+  // Norm of the error vector diff for the step control (section 20, "In practice"):
+  //   atol < 0 : Euclidean norm
+  //   atol >= 0: scaled norm  ( 1/d sum_k ( diff_k / (atol + rtol |y_k|) )^2 )^(1/2),  which is compared with 1,
+  //              so components of very different size (10^-11 ... 10^-1 in the Oregonator) all count
+  inline double ErrorNorm (VectorView<double> diff, VectorView<double> y, double atol, double rtol)
+  {
+    double sum = 0;
+    for (size_t k = 0; k < diff.size(); k++)
+    {
+      double scale = (atol < 0) ? 1.0 : atol + rtol * std::abs(y(k));
+      sum += (diff(k) / scale) * (diff(k) / scale);
+    }
+    return (atol < 0) ? std::sqrt(sum) : std::sqrt(sum / diff.size());
+  }
+
+
   // A time-stepper which also estimates its local error (section 20, interface suggested in the lecture).
   class EmbeddedTimeStepper : public TimeStepper
   {
@@ -39,6 +55,7 @@ namespace ASC_ode {
     Vector<> m_k;        // all stage slopes, stage j in m_k(j*n ... (j+1)*n)
     Vector<> m_ystage;
     Vector<> m_diff;     // sum_j (b_j - bhat_j) k^j
+    double m_atol = -1, m_rtol = 0;     // scaled error norm if m_atol >= 0
   public:
     EmbeddedExplicitRungeKutta(std::shared_ptr<NonlinearFunction> rhs,
       const Matrix<> &a, const Vector<> &b, const Vector<> &bhat, const Vector<> &c, int order)
@@ -53,6 +70,9 @@ namespace ASC_ode {
 
     int order() const override { return m_order; }
 
+    // use the scaled error norm with absolute and relative tolerance (then tol = 1 in SolveODE_Adaptive)
+    void setScaledNorm (double atol, double rtol) { m_atol = atol; m_rtol = rtol; }
+
     double doStepWithError(double tau, VectorView<double> y) override
     {
       for (int j = 0; j < m_stages; j++)
@@ -66,10 +86,8 @@ namespace ASC_ode {
       m_diff = 0.0;
       for (int j = 0; j < m_stages; j++)
         m_diff += (m_b(j) - m_bhat(j)) * m_k.range(j*m_n, (j+1)*m_n);
-      double errest = 0;
-      for (int i = 0; i < m_n; i++)
-        errest += m_diff(i) * m_diff(i);
-      errest = tau * std::sqrt(errest);
+      m_diff *= tau;
+      double errest = ErrorNorm(m_diff, y, m_atol, m_rtol);     // y is still the old value
 
       for (int j = 0; j < m_stages; j++)
         y += tau * m_b(j) * m_k.range(j*m_n, (j+1)*m_n);
@@ -91,6 +109,7 @@ namespace ASC_ode {
     std::shared_ptr<TimeStepper> m_method1, m_method2;
     int m_order;
     Vector<> m_y1, m_y2;
+    double m_atol = -1, m_rtol = 0;
   public:
     EmbeddedPair(std::shared_ptr<NonlinearFunction> rhs,
                  std::shared_ptr<TimeStepper> method1, std::shared_ptr<TimeStepper> method2, int order)
@@ -99,17 +118,18 @@ namespace ASC_ode {
 
     int order() const override { return m_order; }
 
+    void setScaledNorm (double atol, double rtol) { m_atol = atol; m_rtol = rtol; }
+
     double doStepWithError(double tau, VectorView<double> y) override
     {
       m_y1 = y;
       m_y2 = y;
       m_method1->doStep(tau, m_y1);
       m_method2->doStep(tau, m_y2);
-      double errest = 0;
-      for (size_t i = 0; i < m_y1.size(); i++)
-        errest += (m_y2(i) - m_y1(i)) * (m_y2(i) - m_y1(i));
+      m_y1 -= m_y2;                                  // difference of the two solutions
+      double errest = ErrorNorm(m_y1, y, m_atol, m_rtol);   // y is still the old value
       y = m_y2;
-      return std::sqrt(errest);
+      return errest;
     }
 
     void doStep(double tau, VectorView<double> y) override { doStepWithError(tau, y); }
@@ -120,7 +140,8 @@ namespace ASC_ode {
   struct AdaptiveStatistics
   {
     int accepted = 0;
-    int rejected = 0;
+    int rejected = 0;          // includes the steps rejected because Newton did not converge
+    int newtonFailed = 0;
   };
 
   // Solves y' = f(y) from t = 0 to tend with automatic step-size control (section 20).
@@ -148,6 +169,7 @@ namespace ASC_ode {
       catch (std::exception & e)              // Newton did not converge: smaller step, y is untouched
       {
         stat.rejected++;
+        stat.newtonFailed++;
         tau = 0.5 * h;
         if (tau < 1e-14) throw std::runtime_error("SolveODE_Adaptive: time-step too small");
         continue;
