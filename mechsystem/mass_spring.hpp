@@ -180,9 +180,57 @@ public:
       fmat.row(i) *= 1.0/mss.masses()[i].mass;
   }
   
+  // Exact derivative of the spring forces (exercise of the lecture). Gravity is constant and has no derivative.
+  // For one spring with ends p1, p2:  r = |p2-p1|, u = (p2-p1)/r, force on mass 1:  F1 = k (r-l) u,  F2 = -F1.
+  //   J := dF1/dp2 = k u u^T + k (r-l)/r (I - u u^T),   dF1/dp1 = -J,   dF2/dp2 = -J,   dF2/dp1 = +J.
+  // Every block is divided by the mass of its row.
   virtual void evaluateDeriv (VectorView<double> x, MatrixView<double> df) const override
   {
-    // numerical differentiation, the exact derivative is an exercise
+    if (!useExactDerivative)
+      {
+        evaluateDerivNumerical (x, df);
+        return;
+      }
+
+    df = 0.0;
+    auto xmat = x.asMatrix(mss.masses().size(), D);
+
+    for (auto spring : mss.springs())
+      {
+        auto [c1,c2] = spring.connectors;
+        Vec<D> p1, p2;
+        if (c1.type == Connector::FIX) p1 = mss.fixes()[c1.nr].pos; else p1 = xmat.row(c1.nr);
+        if (c2.type == Connector::FIX) p2 = mss.fixes()[c2.nr].pos; else p2 = xmat.row(c2.nr);
+
+        double r = norm(p2-p1);
+        Vec<D> u = (1.0/r) * (p2-p1);
+        double k = spring.stiffness;
+        double kr = k * (r-spring.length) / r;
+
+        for (size_t a = 0; a < D; a++)
+          for (size_t b = 0; b < D; b++)
+            {
+              double J = k*u(a)*u(b) + kr*((a==b ? 1.0 : 0.0) - u(a)*u(b));
+              if (c1.type == Connector::MASS)
+                {
+                  double inv = 1.0/mss.masses()[c1.nr].mass;
+                  if (c2.type == Connector::MASS) df(D*c1.nr+a, D*c2.nr+b) += inv*J;
+                  df(D*c1.nr+a, D*c1.nr+b) -= inv*J;
+                }
+              if (c2.type == Connector::MASS)
+                {
+                  double inv = 1.0/mss.masses()[c2.nr].mass;
+                  df(D*c2.nr+a, D*c2.nr+b) -= inv*J;
+                  if (c1.type == Connector::MASS) df(D*c2.nr+a, D*c1.nr+b) += inv*J;
+                }
+            }
+      }
+  }
+
+  bool useExactDerivative = true;       // false: numerical derivative (for comparison)
+
+  void evaluateDerivNumerical (VectorView<double> x, MatrixView<double> df) const
+  {
     double eps = 1e-8;
     Vector<> xl(dimX()), xr(dimX()), fl(dimF()), fr(dimF());
     for (size_t i = 0; i < dimX(); i++)
