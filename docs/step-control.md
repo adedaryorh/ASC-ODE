@@ -67,6 +67,8 @@ roughly **8 times more**, because the constant step must resolve the fast passag
 
 The lecture's pair is very expensive here: the estimate is the error of implicit Euler (order 1), which is large. For $\text{tol}\le10^{-4}$ it stops with "time-step too small" (see 20.5 for the cause).
 
+**Newton failure test.** On $y'=-y^2$, $y(0)=1$ (exact $1/(1+t)$) up to $t=10$ with implicit Euler + Crank-Nicolson, tol 0.05 and a huge first step $\tau=100$ (`demos/test_newton_fail.cpp`), Newton fails 3 times; each time the step is halved and $y$ restored, and the run still reaches $t=10$ (22 accepted, 5 rejected steps, error $5.5\cdot10^{-3}$). With first step 1 or 0.1 there is no failure and the error has the same size. (The idea of this test is from another team's page; the program is ours.)
+
 ## 20.5 The Oregonator (stiff chemical reaction)
 
 The Belousov-Zhabotinsky reaction on $[0,300]$: concentrations differ by 10 orders of magnitude, so we use the scaled norm $\big(\frac1d\sum((y_{2,k}-y_{1,k})/(\text{atol}+\text{rtol}|y_k|))^2\big)^{1/2}$ (`setScaledNorm`, $\text{atol}=10^{-12}$).

@@ -6,14 +6,14 @@
 ## 21.7 Stability limit of Störmer-Verlet for a chain
 
 For $\ddot x=-Ax$ Störmer-Verlet is stable if $\omega\tau\le2$ for every eigenfrequency, so $\tau_{\max}=2/\sqrt{\lambda_{\max}}$ with $\lambda_{\max}$ the largest eigenvalue of the Jacobian.
-For a chain of $ masses with stiffness $ and mass $: $\lambda_{\max}=\frac{4k}{m}\sin^2\frac{n\pi}{2(n+1)}$, so $\tau_{\max}\to1/\sqrt{k/m}$ for long chains.
+For a chain of $n$ masses with stiffness $k$ and mass $m$: $\lambda_{\max}=\frac{4k}{m}\sin^2\frac{n\pi}{2(n+1)}$, so $\tau_{\max}\to1/\sqrt{k/m}$ for long chains.
 
 | n | 2 | 4 | 8 | 16 | 32 |
 |---|---|---|---|---|---|
 | $\lambda_{\max}$ (exact Jacobian = formula) | 30.0 | 36.18 | 38.79 | 39.66 | 39.91 |
 | $\tau_{\max}$ | 0.3651 | 0.3325 | 0.3211 | 0.3176 | 0.3166 |
 
-For every $ Verlet is stable at 0.99 and unstable at 1.01 times $\tau_{\max}$ (resolution 1 %). This was also the real test of our exact Jacobian from 21.3.
+For every $n$ Verlet is stable at 0.99 and unstable at 1.01 times $\tau_{\max}$ (resolution 1 %). This was also the real test of our exact Jacobian from 21.3.
 
 ```{image} pictures/fig21_verlet_stability.png
 :alt: Verlet around the stability limit
@@ -23,15 +23,15 @@ For every $ Verlet is stable at 0.99 and unstable at 1.01 times $\tau_{\max}$ (r
 
 ## 21.9 A crane made of beams: vibration
 
-A flat truss fixed at two wall points and reaching to =4$, built from springs with the rest length of the start shape (diagonals prevent shearing), a heavy load at the tip.
+A flat truss fixed at two wall points and reaching to $x=4$, built from springs with the rest length of the start shape (diagonals prevent shearing), a heavy load at the tip.
 The tip oscillates like a single mass on the elastic truss: the frequency from the simulation against $\sqrt{g/\delta}$ ($\delta$ the static sag):
 
-| stiffness $ | static sag | $\omega$ measured | $\sqrt{g/\delta}$ |
+| stiffness $k$ | static sag | $\omega$ measured | $\sqrt{g/\delta}$ |
 |---|---|---|---|
-| \cdot10^4$ | 0.832 | 3.371 | 3.433 |
-| \cdot10^4$ | 0.456 | 4.629 | 4.639 |
+| $3\cdot10^4$ | 0.832 | 3.371 | 3.433 |
+| $6\cdot10^4$ | 0.456 | 4.629 | 4.639 |
 
-A stiffer truss vibrates faster, $\omega\propto\sqrt k$. (With =10^5$ Newton's method did not converge; we did not investigate this.)
+A stiffer truss vibrates faster, $\omega\propto\sqrt k$. (With $k=10^5$ Newton's method did not converge; we did not investigate this.)
 
 ```{image} pictures/fig21_crane.png
 :alt: vibration of the crane
@@ -45,13 +45,24 @@ A rigid body from 3 masses and 6 distance constraints with a fixed pivot, spinni
 
 | spin $\omega_0$ | $\Omega$ measured / formula | tilt of the axis | relative energy change |
 |---|---|---|---|
-| 40 | 1.087 / 0.981 | 30.0 to 38.8 degrees | .9\cdot10^{-4}$ |
-| 80 | 0.502 / 0.490 | 30 to 31.7 degrees | below 0^{-3}$ |
+| 40 | 1.087 / 0.981 | 30.0 to 38.8 degrees | $2.9\cdot10^{-4}$ |
+| 80 | 0.502 / 0.490 | 30 to 31.7 degrees | $6.2\cdot10^{-4}$ (dt 0.001), $7.4\cdot10^{-5}$ (dt 0.0005) |
 
-The rate does not depend on the time step (0.001 and 0.0005 give the same). With $\omega_0=12$ the top falls over (the spin is too small compared with the torque of the weight): that is physics, not a bug.
+The rate does not depend on the time step (0.001 and 0.0005 give the same). With gravity only $L_z$ and the energy are conserved; without gravity all components of $L$ are. With $\omega_0=12$ the top falls over (the spin is too small compared with the torque of the weight): that is physics, not a bug.
 
 ```{image} pictures/fig21_spinning_top.png
 :alt: spinning top, precession
 :width: 85%
 :align: center
 ```
+
+## All structures at a glance
+
+| structure | masses | springs (bars) | constraints | what we measured |
+|---|---|---|---|---|
+| double pendulum with rods (21.8) | 2 | 0 | 2 | rod lengths keep $5.6\cdot10^{-16}$ |
+| chain of rods (21.8) | 6 | 0 | 6 | rod lengths keep $2.3\cdot10^{-15}$ |
+| crane (21.9) | 8 | 16 | 0 | tip frequency 4.629 against $\sqrt{g/\delta}=4.639$ |
+| spinning top (21.10) | 3 | 0 | 6 | precession 1.087/0.981 and 0.502/0.490; relative energy change $7.4\cdot10^{-5}$ to $6.2\cdot10^{-4}$ |
+
+Rods hold their length to round-off at the price of one extra unknown $\lambda$ per rod and a Newton solve in every step; springs need no extra unknown but are never exactly rigid and force explicit methods to small steps (21.7).

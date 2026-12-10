@@ -52,6 +52,9 @@ target_link_libraries (test_arenstorf PUBLIC nanoblas)
 add_executable (test_pair demos/test_pair.cpp)
 target_link_libraries (test_pair PUBLIC nanoblas)
 
+add_executable (test_newton_fail demos/test_newton_fail.cpp)
+target_link_libraries (test_newton_fail PUBLIC nanoblas)
+
 add_executable (test_oregonator demos/test_oregonator.cpp)
 target_link_libraries (test_oregonator PUBLIC nanoblas)
 

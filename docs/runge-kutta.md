@@ -33,6 +33,8 @@ largest difference $1.1\cdot10^{-16}$ (GL2), $5.6\cdot10^{-17}$ (RA2), $2.2\cdot
 
 Only RA1 (this is implicit Euler) is still at 0.83 for these steps and approaches order 1 slowly.
 
+**Very small steps (round-off floor).** The lines stop falling: GL3 reaches its smallest error $5.4\cdot10^{-16}$ at 640 steps and is worse at 10 240 steps ($1.4\cdot10^{-14}$); RA3 reaches $4.9\cdot10^{-15}$ at 2 560 steps and ends at $1.8\cdot10^{-14}$. GL2 and RA2 are still falling at 10 240 steps. Truncation error is then smaller than round-off, and the Newton tolerance $10^{-10}$ of the stage equations also limits the accuracy. (The idea to give these numbers is from a comparison with other teams.)
+
 ```{image} pictures/fig19_orders_gauss_radau.png
 :alt: error against step size for Gauss-Legendre and Radau IIA
 :width: 75%
