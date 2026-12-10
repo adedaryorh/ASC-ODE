@@ -54,6 +54,8 @@ int main(int argc, char ** argv)
   std::shared_ptr<TimeStepper> stepper;
   if (method == "EE")
     stepper = std::make_shared<ExplicitEuler>(rhs);
+  else if (method == "CN")
+    stepper = std::make_shared<CrankNicolson>(rhs);
   else if (method == "IM")
     stepper = std::make_shared<ImprovedEuler>(rhs);
   else if (method == "IE")

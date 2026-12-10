@@ -36,6 +36,37 @@ namespace ASC_ode
     }
   };
 
+  // Crank-Nicolson method (implicit, order 2):
+  //   y_{n+1} = y_n + tau/2 ( f(y_n) + f(y_{n+1}) )
+  // solved with Newton's method for  y - y_n - tau/2 ( f(y_n) + f(y) ) = 0.
+  // Built like ImplicitEuler: f(y_n) is a constant in this equation, so it is a ConstantFunction.
+  class CrankNicolson : public TimeStepper
+  {
+    std::shared_ptr<NonlinearFunction> m_equ;
+    std::shared_ptr<Parameter> m_halftau;
+    std::shared_ptr<ConstantFunction> m_yold;
+    std::shared_ptr<ConstantFunction> m_fold;
+    Vector<> m_vecf;   // f(y_n), allocated once
+  public:
+    CrankNicolson(std::shared_ptr<NonlinearFunction> rhs)
+    : TimeStepper(rhs), m_halftau(std::make_shared<Parameter>(0.0)), m_vecf(rhs->dimF())
+    {
+      m_yold = std::make_shared<ConstantFunction>(rhs->dimX());
+      m_fold = std::make_shared<ConstantFunction>(rhs->dimF());
+      auto ynew = std::make_shared<IdentityFunction>(rhs->dimX());
+      m_equ = ynew - m_yold - m_halftau * (m_fold + m_rhs);
+    }
+
+    void doStep(double tau, VectorView<double> y) override
+    {
+      m_rhs->evaluate(y, m_vecf);   // f(y_n)
+      m_fold->set(m_vecf);
+      m_yold->set(y);
+      m_halftau->set(0.5 * tau);
+      NewtonSolver(m_equ, y);
+    }
+  };
+
   // improved Euler method (explicit):
   //   ytilde  = y_n + tau/2 f(y_n)      half step with the slope at the start
   //   y_{n+1} = y_n + tau f(ytilde)     full step with the slope at the midpoint
