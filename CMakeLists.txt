@@ -16,6 +16,9 @@ target_link_libraries (test_ode PUBLIC nanoblas)
 add_executable (test_rc demos/test_rc.cpp)
 target_link_libraries (test_rc PUBLIC nanoblas)
 
+add_executable (test_ad demos/test_ad.cpp)
+target_link_libraries (test_ad PUBLIC nanoblas)
+
 add_executable (demo_autodiff demos/demo_autodiff.cpp)
 target_link_libraries (demo_autodiff PUBLIC nanoblas)
 
