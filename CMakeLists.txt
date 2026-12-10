@@ -43,6 +43,9 @@ target_link_libraries (test_gauss PUBLIC nanoblas)
 add_executable (test_embedded demos/test_embedded.cpp)
 target_link_libraries (test_embedded PUBLIC nanoblas)
 
+add_executable (test_adaptive demos/test_adaptive.cpp)
+target_link_libraries (test_adaptive PUBLIC nanoblas)
+
 add_executable (demo_autodiff demos/demo_autodiff.cpp)
 target_link_libraries (demo_autodiff PUBLIC nanoblas)
 
