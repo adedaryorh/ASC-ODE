@@ -61,6 +61,9 @@ target_link_libraries (test_newmark PUBLIC nanoblas)
 add_executable (test_verlet demos/test_verlet.cpp)
 target_link_libraries (test_verlet PUBLIC nanoblas)
 
+add_executable (test_pendulum_dae demos/test_pendulum_dae.cpp)
+target_link_libraries (test_pendulum_dae PUBLIC nanoblas)
+
 add_executable (demo_autodiff demos/demo_autodiff.cpp)
 target_link_libraries (demo_autodiff PUBLIC nanoblas)
 
