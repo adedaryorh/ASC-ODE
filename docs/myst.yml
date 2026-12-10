@@ -17,6 +17,7 @@ project:
     - file: timestepping.md
     - file: autodiff.md
     - file: runge-kutta.md
+    - file: step-control.md
     - file: intro.md
     # more pages are added here, one page per section of the lecture notes
 

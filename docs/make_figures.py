@@ -27,6 +27,9 @@ FIGURES = [
     (119, "# Source: our own experiment", "fig18_pendulum_angles.png"),
     (132, "# Source: our own plot", "fig19_orders_gauss_radau.png"),
     (142, "# Source: lecture exercise, our own experiment", "fig19_explicit_rk_orders.png"),
+    (156, "# Source: lecture exercise, our own experiment", "fig20_tolerance.png"),
+    (161, "# Source: lecture exercise, our own experiment", "fig20_arenstorf.png"),
+    (173, "# Source: lecture exercise, our own experiment", "fig20_oregonator.png"),
 ]
 
 
