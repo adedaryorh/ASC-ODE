@@ -21,6 +21,33 @@ The lecturer's `SolveODE_Newmark` (`mechsystem/Newmark.hpp`) takes the accelerat
 :align: center
 ```
 
+**What system is this, and what does the energy graph mean?** *(Our own addition: a picture of the test above.)* The test system is the simplest mechanical system, a **mass $m=1$ on a spring of stiffness $k=1$** without friction. $x$ is the position of the mass (measured from the rest position) and $v=\dot x$ its velocity. The spring pulls back with the force $-kx=-x$, so Newton's law gives $\ddot x=-x$ and the exact motion is $x=\cos t$: the mass swings between $+1$ and $-1$ with period $2\pi$ and never changes its amplitude.
+The **energy** is the kinetic energy plus the energy in the spring, $E=\frac12(v^2+x^2)=\frac12(\text{amplitude})^2$, so it is $0.5$ for ever. The energy graph above therefore asks one question: **does the method keep the amplitude of the swing?** Energy growing means a mass that swings wider and wider; energy falling to zero means a mass that comes to rest, although there is no friction.
+
+```{image} pictures/fig21_newmark_spring.png
+:alt: the mass on a spring and its motion in the (x, v) plane for three methods
+:width: 95%
+:align: center
+```
+
+The state of the mass at any moment is the point $(x,v)$ in the right plot. The exact motion keeps $E=0.5$, so the point moves on a **circle** (grey). With 40 steps per period and three periods:
+
+| method | what one step does | amplitude after 3 periods | energy |
+|---|---|---|---|
+| explicit Euler | lands a little *outside* the circle every time: spiral out | 4.32 | 9.32 |
+| implicit Euler | lands a little *inside*: spiral in, the mass comes to rest | 0.23 | 0.027 |
+| Crank-Nicolson = Newmark | stays on the circle | 1.000 | 0.5000 |
+
+The movie shows the same three methods as a mass on a spring, one row per method, with the energy at that moment (the "energy against periods" graph above is this number plotted over time on a log axis):
+
+```{image} pictures/newmark_spring.gif
+:alt: movie of three masses on springs, simulated with explicit Euler, implicit Euler and Crank-Nicolson
+:width: 80%
+:align: center
+```
+
+In a long simulation of a mechanical system (a crane, a satellite, a bridge) the energy should not change on its own; this is why Newmark, and later generalized-$\alpha$ and Störmer-Verlet, are used in section 21.
+
 ## 21.2 The pendulum over a long time, Störmer-Verlet
 
 Störmer-Verlet is an explicit method for $\ddot x=a(x)$ with one force evaluation per step. We wrote it in `src/verlet.hpp` (velocity form, one step uses the force at both ends).
