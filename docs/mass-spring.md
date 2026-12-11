@@ -34,11 +34,18 @@ The lecture has gravity only as a constant vector. We added the attraction $G m_
 
 - **Circular orbit** of two equal masses ($G=1$, $d=1$): speed $0.7071$, period $4.443$, energy $-0.5$. With $\rho^\infty=1$ the energy is kept to round-off ($3.6\cdot10^{-15}$ at 50 steps per orbit); with $\rho^\infty=0.8$ it decreases steadily.
 - **Elliptic orbit** ($e=0.64$): with a constant step the energy dips at each closest approach, error 64 % of $|E|$ at 50 steps per orbit and 0.16 % at 800.
+- **Unequal masses** (1 and 4, $G=1$, $d=1$): with equal masses the two orbits are the same circle, so the bodies look alike. Both bodies turn around the common center of mass, which is at $0.8$ from the light and $0.2$ from the heavy body, so the light body has the larger circle (radius $0.8$ against $0.2$) and is four times as fast ($1.789$ against $0.447$); the period is $2\pi/\omega=2.810$ with $\omega=\sqrt{G(m_1+m_2)/d^3}$ and the energy $-Gm_1m_2/(2d)=-2$. The center of mass stays at the origin (within $2\cdot10^{-15}$ over 10 orbits) and the radii stay $0.8000$ and $0.2000$: momentum and energy are kept. With $\rho^\infty=1$ the energy error is zero, with $\rho^\infty=0.8$ it falls steadily to $-1.1\cdot10^{-3}$ after 10 orbits (50 steps per orbit).
 - **Earth and Moon** with the real constants: period 27.29 days (real 27.3), the Earth moves on a circle of radius 4668 km around the common center (inside the Earth); after one period the Moon is 49 km from the start.
 
 ```{image} pictures/fig21_two_body_orbit.png
 :alt: two body orbit
 :width: 85%
+:align: center
+```
+
+```{image} pictures/fig21_two_body_unequal.png
+:alt: two bodies with masses 1 and 4, orbits and energy error
+:width: 95%
 :align: center
 ```
 
