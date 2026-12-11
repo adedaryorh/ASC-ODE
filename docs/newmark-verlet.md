@@ -34,3 +34,25 @@ Störmer-Verlet is an explicit method for $\ddot x=a(x)$ with one force evaluati
 :width: 90%
 :align: center
 ```
+
+### The same pendulum with friction
+
+*Source: our own addition (not in the lecture exercise); notebook cells after 21.2.*
+
+A real pendulum has friction, and then the energy must **fall**. We add $-c\,\dot\alpha$ to the acceleration, $\ddot\alpha=-\frac gl\sin\alpha-c\,\dot\alpha$ with $c=0.1$, and run the four methods with $\tau=0.02$ up to $t=40$ (about 19 periods). Now we know what the right answer looks like: $\dot E=-c\,\dot\alpha^2\le0$, and on average $E$ falls like $E_0e^{-ct}$ (the yellow band in the right plot, hidden below the reference). The friction is part of the right-hand side, so the same code and AutoDiff Jacobian work (the Jacobian gets the extra entry $-c$).
+
+```{image} pictures/fig21_pendulum_friction.png
+:alt: pendulum with friction, angle and energy for four methods
+:width: 95%
+:align: center
+```
+
+| energy at $t=40$ (start 4.51) | reference | explicit Euler | implicit Euler | Crank-Nicolson | Störmer-Verlet |
+|---|---|---|---|---|---|
+| $E(40)$ | $8.65\cdot10^{-2}$ | $15.6$ | $3.7\cdot10^{-5}$ | $8.69\cdot10^{-2}$ | $8.63\cdot10^{-2}$ |
+
+- **Explicit Euler** adds more energy per step than the friction removes: the damped pendulum swings *higher and higher* (the sign is wrong, not only the size).
+- **Implicit Euler** has a friction of its own (numerical damping) on top of the real one: the energy is about 2300 times too low, the pendulum stops much too early.
+- **Crank-Nicolson and Störmer-Verlet** follow the reference: they add no energy and take none away, so the only friction in the result is the physical one.
+- A method with numerical damping cannot tell the real friction from its own. For a system *without* friction it gives the wrong answer (above), for a damped one it can look right by luck. The energy-conserving methods are the safe choice in both cases.
+- In our Störmer-Verlet the friction term uses the half-step velocity, so it is only a good approximation for small $c\tau$ (here $c\tau=0.002$, agreement with Crank-Nicolson to 0.6 % in the energy).

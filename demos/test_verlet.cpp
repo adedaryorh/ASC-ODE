@@ -15,9 +15,9 @@ using namespace ASC_ode;
 // the right-hand side is written once as a template, AutoDiff<2> gives the Jacobian for the implicit methods.
 class Pendulum : public NonlinearFunction
 {
-  double m_length, m_gravity;
+  double m_length, m_gravity, m_friction;     // m_friction: our own addition (21.2 with friction), 0 = the lecture pendulum
 public:
-  Pendulum(double length, double gravity = 9.81) : m_length(length), m_gravity(gravity) {}
+  Pendulum(double length, double gravity = 9.81, double friction = 0) : m_length(length), m_gravity(gravity), m_friction(friction) {}
   size_t dimX() const override { return 2; }
   size_t dimF() const override { return 2; }
 
@@ -38,13 +38,14 @@ public:
   void T_evaluate (VectorView<T> x, VectorView<T> f) const
   {
     f(0) = x(1);
-    f(1) = -m_gravity/m_length*sin(x(0));
+    f(1) = -m_gravity/m_length*sin(x(0)) - m_friction*x(1);
   }
 };
 
 
 // Long-time simulation of the pendulum (l = 1) from y = (alpha0, 0), printed every `every` steps:
-//   test_verlet steps tend alpha0 METHOD [every]       METHOD: EE, IE, CN, SV (Stormer-Verlet)
+//   test_verlet steps tend alpha0 METHOD [every [friction]]   METHOD: EE, IE, CN, SV (Stormer-Verlet)
+//   friction c (our own addition, default 0) adds the term -c*alpha' to the acceleration (damped pendulum)
 // prints  t  alpha  alpha'   (default: every step)
 int main(int argc, char ** argv)
 {
@@ -53,10 +54,11 @@ int main(int argc, char ** argv)
   double alpha0 = (argc > 3) ? std::stod(argv[3]) : 1.0;
   std::string method = (argc > 4) ? argv[4] : "SV";
   int every = (argc > 5) ? std::stoi(argv[5]) : 1;
+  double friction = (argc > 6) ? std::stod(argv[6]) : 0.0;
   double tau = tend / steps;
   std::cout << std::setprecision(17);
 
-  auto rhs = std::make_shared<Pendulum>(1.0);
+  auto rhs = std::make_shared<Pendulum>(1.0, 9.81, friction);
   std::shared_ptr<TimeStepper> stepper;
   if (method == "EE")      stepper = std::make_shared<ExplicitEuler>(rhs);
   else if (method == "IE") stepper = std::make_shared<ImplicitEuler>(rhs);
