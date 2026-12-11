@@ -45,3 +45,25 @@ Tests (`test_constraints.cpp`): hanging pendulum $\lambda=-4.905=-g/(2l)$ with a
 :width: 85%
 :align: center
 ```
+
+### What the spring constant does
+
+*Source: our own addition (not in the lecture exercise); notebook cells at the end of 21.8.*
+
+A rod is the limit of a spring with $k\to\infty$. To see what $k$ does, we take the basic system of 21.3: a fixed point, a spring $k_1=10$, a mass 1, a spring $k_2=20$, a mass 1, hanging down in the gravity field $g=9.81$ (springs of rest length 1). The masses start at rest at the rest-length positions, so the springs are not stretched at the start; the weight pulls the masses down and sets them swinging. We multiply both stiffnesses by the same factor $s=\frac14$ (soft), $1$ and $4$ (stiff); generalized-$\alpha$ with $\rho^\infty=1$, $\tau=0.002$, $t\le12$. The dotted lines are the equilibrium positions $z_1=-1-\frac{(m_1+m_2)g}{k_1}$, $z_2=z_1-1-\frac{m_2g}{k_2}$.
+
+```{image} pictures/fig21_spring_constant.png
+:alt: hanging two-mass system with soft, normal and stiff springs
+:width: 100%
+:align: center
+```
+
+| factor $s$ | $k_1,\ k_2$ | slow period $2\pi/\omega$ (eigenvalues = FFT) | fast period | mean $z_2$ (equilibrium) |
+|---|---|---|---|---|
+| $\frac14$ | 2.5, 5 | 6.001 | 1.861 | $-11.811$ ($-11.810$) |
+| 1 | 10, 20 | 3.001 | 0.930 | $-4.452$ ($-4.453$) |
+| 4 | 40, 80 | 1.500 | 0.465 | $-2.613$ ($-2.613$) |
+
+- **The sag is proportional to $1/k$.** The masses swing around the equilibrium and the mean of the computed motion agrees with the static formula to three digits. With soft springs mass 2 hangs at about $-11.8$ and swings down to about $-22$; with stiff springs it hangs at $-2.6$ and swings only between about $-3.2$ and $-2.0$: the stiffer, the closer to the rigid rods of this section (the sag tends to 0).
+- **The period is proportional to $1/\sqrt k$.** Multiplying $k$ by 4 halves the period; the periods are $2\pi/\sqrt\lambda$ with $\lambda$ the eigenvalues of $M^{-1}K$, $K=\begin{pmatrix}k_1+k_2&-k_2\\-k_2&k_2\end{pmatrix}$ (the matrix of the chain in 21.7).
+- **The price of stiff springs.** An explicit method needs $\tau<2/\omega_{\max}$ (21.7), and this limit goes to 0 for a rod. This is why rods are written as constraints with Lagrange parameters: the implicit generalized-$\alpha$ method has no such limit.
