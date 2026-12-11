@@ -81,6 +81,42 @@ shows dips to about $7\cdot10^{-4}$ at the four earth passages and is about $5\c
 **The 1 km target:** adaptive with $\text{tol}=10^{-5}$ needs 10 261 steps (error 1.9 km), $5\cdot10^{-6}$ needs 14 513 steps (0.66 km); classical $RK_4$ with a constant step needs about $10^5$ steps (1.35 km at 100 000):
 roughly **8 times more**, because the constant step must resolve the fast passages everywhere.
 
+### A mission that goes wrong
+
+*Source: our own addition (not in the lecture exercise); notebook cells after 20.3.*
+
+The good orbit above needs exact data and a good step control. We change one thing at a time. The error is the distance of $x(T)$ from the start point; the moon is $384\,000$ km from the earth.
+
+**1. A wrong start velocity.** We add $\Delta v$ to $x_2'(0)=-2.0015851\ldots$ and use the same accurate adaptive method ($\text{tol}=10^{-8}$). The method solves the equations of the wrong start correctly, so the error comes from the data only.
+
+| $\Delta v$ | $0$ | $10^{-6}$ | $10^{-4}$ | $10^{-2}$ | $-10^{-2}$ |
+|---|---|---|---|---|---|
+| distance from the start | 0.03 km | 34 km | 3 392 km | 305 080 km | 225 480 km |
+
+```{image} pictures/fig20_bad_velocity.png
+:alt: Orbits for four start velocities
+:width: 70%
+:align: center
+```
+
+The curves for $\Delta v=0$ (black) and $10^{-4}$ (blue) lie on top of each other at this scale; the orbits for $\pm10^{-2}$ follow completely different paths. The orbit is **very sensitive** to its start data: a change in the sixth digit is already 34 km, and no numerical method can repair a wrong start. A real mission therefore needs a very exact start and corrections on the way.
+
+**2. Right start, but a step that is too large.** Classical $RK_4$ with a constant step and 500, 2000 or 8000 steps for the whole orbit:
+
+| steps | 500 | 2 000 | 8 000 |
+|---|---|---|---|
+| distance from the start | $9.3\cdot10^{6}$ km | 478 750 km | 34 195 km |
+
+```{image} pictures/fig20_bad_steps.png
+:alt: RK4 orbits with too few steps
+:width: 70%
+:align: center
+```
+
+The constant step is too large exactly where the satellite passes the moon quickly, so the path leaves the true orbit there. With 500 steps it flies out of the picture. The adaptive method puts its small steps only at these passages and needs about $10^4$ steps for 1 km.
+
+The computed trajectory is only as good as **the data and the step control**: the error estimate of 20.1 protects against the second problem, nothing protects against the first.
+
 ## 20.4 A pair of two time-steppers (for implicit methods)
 
 `EmbeddedTimeStepper` combines two independent steppers, $\text{errest}=\|y_2-y_1\|$, with the handling of non-converging Newton iterations. Test: the stiff RC circuit ($R=100$, $C=10^{-6}$, up to $t=0.1$), accepted steps:

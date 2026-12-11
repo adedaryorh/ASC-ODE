@@ -60,12 +60,28 @@ double errorKm (const Vector<> & y)
 //   test_arenstorf adapt tol      Bogacki-Shampine with step-size control: prints  error [km]  accepted  rejected
 //   test_arenstorf orbit tol      prints  t  x1  x2  tau  for every accepted step
 //   test_arenstorf rk4 steps      classical RK4 with constant step T/steps: prints  error [km]
+//   test_arenstorf rk4path steps  like rk4, but prints  t  x1  x2  for every step (our own addition: bad mission)
+// Every mode takes an optional last argument dv (our own addition): it is added to the start velocity x2(0).
 int main(int argc, char ** argv)
 {
   std::cout << std::setprecision(17);
   std::string mode = (argc > 1) ? argv[1] : "adapt";
   auto rhs = std::make_shared<Arenstorf>();
   Vector<> y = startValue();
+  if (argc > 3) y(3) += std::stod(argv[3]);
+
+  if (mode == "rk4path")
+  {
+    int steps = std::stoi(argv[2]);
+    ExplicitRungeKutta stepper(rhs, RK4a, RK4b, RK4c);
+    std::cout << 0.0 << " " << y(0) << " " << y(1) << std::endl;
+    for (int i = 0; i < steps; i++)
+    {
+      stepper.doStep(T/steps, y);
+      std::cout << (i+1)*T/steps << " " << y(0) << " " << y(1) << std::endl;
+    }
+    return 0;
+  }
 
   if (mode == "rk4")
   {
