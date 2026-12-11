@@ -28,6 +28,44 @@ The constraints of 21.8 add the blocks $\pm2\lambda I/m$ and the rows $\pm2(p_1-
 For a chain of 3 masses the largest difference to the numerical Jacobian is $9.4\cdot10^{-7}$ (entries up to 112; this is the accuracy of the central differences), and the two simulations end in the same state up to $10^{-14}$.
 The speedup is small (factor 1.8, 1.4, 1.15 for 3, 20, 50 masses).
 
+### How to get the Jacobian, what it looks like, what it is used for
+
+*Source: our own addition (notebook cells at the end of 21.3; the [glossary](glossary.md) has the short version).*
+
+The **Jacobian** of $f$ is the matrix $J_{ij}=\partial f_i/\partial y_j$ of all partial derivatives: $f(y+\delta)\approx f(y)+J\delta$.
+
+**Derivation.** Every spring force has the form $\phi(d)=-k(|d|-l)\,d/|d|$. With $\partial|d|/\partial d=d^T/|d|$ and $\partial(d/|d|)/\partial d=\frac1{|d|}\big(I-\frac{dd^T}{|d|^2}\big)$ the product rule gives
+$$\frac{\partial\phi}{\partial d}=-k\Big[\frac{d\,d^T}{|d|^2}+\Big(1-\frac l{|d|}\Big)\Big(I-\frac{d\,d^T}{|d|^2}\Big)\Big]=-k\Big[\Big(1-\frac l{|d|}\Big)I+\frac l{|d|^3}\,d\,d^T\Big]=A.$$
+Gravity is constant. For a spring the blocks $+A,-A,-A,+A$ go to the four places of its two ends; each row is divided by the mass.
+
+**How it looks.** The system of 21.8 (fixed point, mass 1, mass 2, $k_1=10$, $k_2=20$, $l=1$, masses 1) at the generic position $p_1=(0.2,0.1,-1.5)$, $p_2=(0.1,0.3,-2.7)$ has the Jacobian of the accelerations (rows and columns $x_1,y_1,z_1,x_2,y_2,z_2$):
+
+```
+[[ -7.25   0.16  -0.46   3.73  -0.22   1.32]
+ [  0.16  -7.49   3.07  -0.22   4.06  -2.64]
+ [ -0.46   3.07 -29.31   1.32  -2.64  19.45]
+ [  3.73  -0.22   1.32  -3.73   0.22  -1.32]
+ [ -0.22   4.06  -2.64   0.22  -4.06   2.64]
+ [  1.32  -2.64  19.45  -1.32   2.64 -19.45]]
+```
+
+The $3\times3$ blocks on the diagonal come from the springs at each mass, the off-diagonal blocks couple the masses through the spring between them. It is symmetric (both masses are 1), and the formula agrees with central differences to $3\cdot10^{-9}$.
+
+**What it is used for.**
+
+1. *Newton's method for implicit steps.* An implicit Euler step solves $y-y_n-\tau f(y)=0$ and Newton uses $I-\tau J_f$. For the vertical motion of the two masses (linear $f$) we compare Newton with the Jacobian-free fixed-point iteration $y\leftarrow y_n+\tau f(y)$ (iterations to reach $10^{-10}$):
+
+   | step $\tau$ | 0.01 | 0.05 | 0.10 | 0.15 | 0.20 | 0.50 |
+   |---|---|---|---|---|---|---|
+   | Newton (exact $J$) | 1 | 1 | 1 | 1 | 1 | 1 |
+   | fixed point (no $J$) | 10 | 22 | 58 | diverges | diverges | diverges |
+
+   The fixed point converges only for $\tau<1/\omega_{\max}=0.148$ (the eigenvalues of $\tau J_f$ are $\pm i\tau\omega$ and must be inside the unit circle). The Jacobian is what makes an implicit method usable for large steps.
+2. *Frequencies and explicit step size.* The eigenvalues of $J_f$ are $\pm i\omega$ with $\omega=2.09$ and $6.75$ (periods 3.0 and 0.93, as in 21.8). An explicit method needs $\tau<2/\omega_{\max}=0.296$ (21.7); the eigenvalues tell this before any simulation.
+3. *Linearization.* $a(x+\delta)\approx a(x)+J\delta$ describes the reaction to a small push: the basis of stability analysis.
+
+**Three ways to get a Jacobian:** by hand (exact, error-prone for large systems), numerically with central differences ($2\cdot\dim$ evaluations, error about $10^{-7}$) or with automatic differentiation (exact up to round-off, as in 18).
+
 ## 21.4 Newton gravity (our own addition)
 
 The lecture has gravity only as a constant vector. We added the attraction $G m_im_j/r^2$ between masses to have a system with a known solution (an orbit); `newton_g`, `mass.vel` and `update_acceleration()` are available from Python.
