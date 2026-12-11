@@ -67,3 +67,25 @@ A rod is the limit of a spring with $k\to\infty$. To see what $k$ does, we take 
 - **The sag is proportional to $1/k$.** The masses swing around the equilibrium and the mean of the computed motion agrees with the static formula to three digits. With soft springs mass 2 hangs at about $-11.8$ and swings down to about $-22$; with stiff springs it hangs at $-2.6$ and swings only between about $-3.2$ and $-2.0$: the stiffer, the closer to the rigid rods of this section (the sag tends to 0).
 - **The period is proportional to $1/\sqrt k$.** Multiplying $k$ by 4 halves the period; the periods are $2\pi/\sqrt\lambda$ with $\lambda$ the eigenvalues of $M^{-1}K$, $K=\begin{pmatrix}k_1+k_2&-k_2\\-k_2&k_2\end{pmatrix}$ (the matrix of the chain in 21.7).
 - **The price of stiff springs.** An explicit method needs $\tau<2/\omega_{\max}$ (21.7), and this limit goes to 0 for a rod. This is why rods are written as constraints with Lagrange parameters: the implicit generalized-$\alpha$ method has no such limit.
+
+### A chain of 6 rods (3D view)
+
+*Source: our own addition. Drag with the mouse to turn the view, scroll to zoom (needs an internet connection for three.js; if it stays empty, open the html file directly).*
+
+Distance constraints (Lagrange parameters): every rod keeps its length 1 to $2\cdot10^{-15}$.
+
+```{iframe} visualizations/chain.html
+:width: 100%
+:height: 450px
+```
+
+### A chain of 6 rods (3D view)
+
+*Source: our own addition. Drag with the mouse to turn the view, scroll to zoom (needs an internet connection for three.js; if it stays empty, open the html file directly).*
+
+Distance constraints (Lagrange parameters): every rod keeps its length 1 to $2\cdot10^{-15}$.
+
+```{iframe} visualizations/chain.html
+:width: 100%
+:height: 450px
+```

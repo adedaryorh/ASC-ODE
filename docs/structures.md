@@ -39,6 +39,28 @@ A stiffer truss vibrates faster, $\omega\propto\sqrt k$. (With $k=10^5$ Newton's
 :align: center
 ```
 
+### The crane in 3D
+
+*Source: our own addition. Drag with the mouse to turn the view, scroll to zoom (needs an internet connection for three.js; if it stays empty, open the html file directly).*
+
+A truss of springs with a heavy load at the tip; the tip vibrates with $\omega\approx\sqrt{g/\delta}$.
+
+```{iframe} visualizations/crane.html
+:width: 100%
+:height: 450px
+```
+
+### The crane in 3D
+
+*Source: our own addition. Drag with the mouse to turn the view, scroll to zoom (needs an internet connection for three.js; if it stays empty, open the html file directly).*
+
+A truss of springs with a heavy load at the tip; the tip vibrates with $\omega\approx\sqrt{g/\delta}$.
+
+```{iframe} visualizations/crane.html
+:width: 100%
+:height: 450px
+```
+
 ## 21.10 A spinning top
 
 A rigid body from 3 masses and 6 distance constraints with a fixed pivot, spinning and in gravity. A fast top precesses with $\Omega=Mgh/(I_s\omega_s)$:
@@ -56,6 +78,28 @@ The rate does not depend on the time step (0.001 and 0.0005 give the same). With
 :alt: spinning top, precession
 :width: 85%
 :align: center
+```
+
+### The spinning top in 3D
+
+*Source: our own addition. Drag with the mouse to turn the view, scroll to zoom (needs an internet connection for three.js; if it stays empty, open the html file directly).*
+
+Three masses and six distance constraints with a fixed pivot; the animation is slowed down 3 times, and the axis precesses.
+
+```{iframe} visualizations/spinning_top.html
+:width: 100%
+:height: 450px
+```
+
+### The spinning top in 3D
+
+*Source: our own addition. Drag with the mouse to turn the view, scroll to zoom (needs an internet connection for three.js; if it stays empty, open the html file directly).*
+
+Three masses and six distance constraints with a fixed pivot; the animation is slowed down 3 times, and the axis precesses.
+
+```{iframe} visualizations/spinning_top.html
+:width: 100%
+:height: 450px
 ```
 
 ## All structures at a glance

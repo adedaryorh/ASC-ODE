@@ -87,4 +87,15 @@ The lecture has gravity only as a constant vector. We added the attraction $G m_
 :align: center
 ```
 
-3D views of these systems are on the page [Interactive 3D views](visualizations-3d.md).
+## 21.6 Two masses turning around each other (3D view)
+
+*Source: our own addition. Drag with the mouse to turn the view, scroll to zoom (needs an internet connection for three.js; if it stays empty, open the html file directly).*
+
+One spring (stiffness 10, rest length 1) stretched to 1.5, opposite velocities tilted by $25^\circ$ out of the plane. The distance stays 1.5, the energy and the angular momentum are kept to round-off ($10^{-14}$).
+
+```{iframe} visualizations/rotating_pair.html
+:width: 100%
+:height: 450px
+```
+
+More 3D views: [Interactive 3D views](visualizations-3d.md).
