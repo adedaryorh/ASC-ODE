@@ -40,6 +40,33 @@ The reason: the control keeps the estimate (error of the order-2 solution, $\sim
 :align: center
 ```
 
+### How the step size is chosen (decision chart)
+
+The idea: where the solution changes slowly the steps may be large; where something sudden happens (for example the fast passage near the moon in 20.3 or the jumps of the Oregonator in 20.5) the error estimate becomes large, the step is rejected and the next step is much smaller. This is the loop of our `SolveODE_Adaptive` (`src/adaptive.hpp`):
+
+```{mermaid}
+flowchart TD
+  A["start: time t, state y, trial step h"] --> B["do not step beyond the end: h = min(h, tend - t)"]
+  B --> C["one step of size h with both methods: y_new and y_hat"]
+  C --> D{"did Newton fail to converge?"}
+  D -- yes --> E["reject: keep y, halve the step, h = h / 2"]
+  D -- no --> F["errest = norm of the difference of the two solutions"]
+  F --> G["factor = (0.5 * h * tol / errest)^(1/p), limited to 0.2 ... 5"]
+  G --> H{"errest <= h * tol ?"}
+  H -- yes --> I["accept: t = t + h, y = y_new, next step h * factor (larger if the error was small)"]
+  H -- no --> J["reject: keep y, next step h * factor (smaller)"]
+  E --> K{"h < 1e-14 ?"}
+  J --> K
+  K -- yes --> L["stop with error: time-step too small"]
+  K -- no --> B
+  I --> M{"t reached tend ?"}
+  M -- no --> B
+  M -- yes --> N["done"]
+```
+
+In words: the error of one step behaves like $h^{p+1}$, so to get an error of about $\tfrac12h_{\rm new}\,\text{tol}$ the step is multiplied by $(0.5\,h\,\text{tol}/\text{errest})^{1/p}$. The factor 0.5 is a safety margin so that the next step is not rejected again; the limits 0.2 and 5 prevent wild jumps.
+A large error (a sudden change) gives a small factor and the step shrinks quickly, a small error lets it grow by at most a factor 5 per step. A failed Newton iteration does not need an error estimate: the step is simply halved.
+
 ## 20.3 The Arenstorf orbit
 
 A satellite in the earth-moon system with $\mu=0.012277471$. With $\text{tol}=10^{-6}$ the orbit closes after one period. The step is smallest at the start and end ($6\cdot10^{-7}$, the start point is only 0.006 from the moon),

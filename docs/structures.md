@@ -48,6 +48,8 @@ A rigid body from 3 masses and 6 distance constraints with a fixed pivot, spinni
 | 40 | 1.087 / 0.981 | 30.0 to 38.8 degrees | $2.9\cdot10^{-4}$ |
 | 80 | 0.502 / 0.490 | 30 to 31.7 degrees | $6.2\cdot10^{-4}$ (dt 0.001), $7.4\cdot10^{-5}$ (dt 0.0005) |
 
+**What is this and why does it spin so fast?** The top is a small rigid body: 3 masses at the corners of a triangle, joined to each other and to a fixed pivot by 6 rods (distance constraints), like a toy top standing on its tip. It spins about its axis with $\omega_0=40$ or $80$ rad/s, that is about 6 or 13 turns per second. A slow top falls over, because gravity pulls on its centre of mass and tips the axis (we saw this with $\omega_0=12$). A fast top has a large angular momentum, and a torque can then only turn this angular momentum slowly: the axis does not fall but circles slowly around the vertical, which is the **precession** $\Omega=Mgh/(I_s\omega_s)$. Doubling the spin halves the precession rate, as in the table. The animation is slowed down 3 times, otherwise the spin could not be followed by eye.
+
 The rate does not depend on the time step (0.001 and 0.0005 give the same). With gravity only $L_z$ and the energy are conserved; without gravity all components of $L$ are. With $\omega_0=12$ the top falls over (the spin is too small compared with the torque of the weight): that is physics, not a bug.
 
 ```{image} pictures/fig21_spinning_top.png

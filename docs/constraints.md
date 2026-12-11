@@ -8,6 +8,10 @@
 Instead of the angle the position $x$ is kept with the constraint $c(x)=\|x\|^2-l^2=0$ and the force $\lambda\nabla c=2\lambda x$ (Lagrange parameter $\lambda=-T/(2l)$, $T$ the rope tension).
 We solve it with the generalized-$\alpha$ method for $\rho^\infty=1$ and $0.8$ (`demos/test_pendulum_dae.cpp`).
 
+**In plain words.** A pendulum is a ball on a rod of length $l$. Normally we describe it by one number, the angle. Here we describe the ball by its position $(x_0,x_1)$ and write the rod as a **condition**: $x_0^2+x_1^2=l^2$ at all times. The rod pushes or pulls the ball along its own direction; we write this force as $\lambda\cdot2x$ with an unknown number $\lambda$ (it is the rope tension, up to the factor $-1/(2l)$).
+So at every time step the computer has to find the new position and the number $\lambda$ together, such that the ball again sits exactly on the circle. That is what makes this a DAE and not an ordinary ODE. The advantage is that the same code works for any structure of rods in 3D (21.8), where angles would be awkward.
+Why $\rho^\infty$ matters: for $\rho^\infty=1$ nothing damps the numerical noise in $\lambda$, so $\lambda$ jumps although the ball moves correctly; $\rho^\infty=0.8$ damps it.
+
 - The constraint is kept in every step to about $10^{-12}$ (Newton's tolerance), for both values of $\rho^\infty$.
 - $\lambda$ for $\rho^\infty=0.8$ is smooth and follows the exact curve: relative error 2.6 % at 100 steps and 0.65 % at 200 steps (order 2).
 - For $\rho^\infty=1$ the position is fine, but $\lambda$ is not damped: it oscillates (range $-50.6$ to $32.9$ at 100 steps), the error of $T$ is 474 %. The damping of the generalized-$\alpha$ method is what makes $\lambda$ usable.

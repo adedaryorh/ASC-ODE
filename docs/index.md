@@ -25,6 +25,7 @@ one page per section, and every page says what the lecture asks, what we did, an
 | [Stability limit, crane, spinning top](structures.md) | 21.7, 21.9, 21.10 | Verlet limit, vibration, precession |
 | [Interactive 3D views](visualizations-3d.md) | 21 | animations of the examples |
 | [Cheatsheet](cheatsheet.md) | all | which method for which situation |
+| [Glossary](glossary.md) | all | order, Jacobian, stiff, A-stable, constraint, ... |
 
 
 ## Methods in the library (with our additions)
@@ -42,6 +43,8 @@ one page per section, and every page says what the lecture asks, what we did, an
 | Newmark | 2 | 21 | lecture |
 | generalized-$\alpha$ | 2 | 21 | lecture |
 | Störmer-Verlet | 2 | 21 | ours |
+
+**What is the order?** A method of order $p$ has an error of about $C\tau^p$ for the step size $\tau$: halving the step divides the error by $2^p$ (by 2 for order 1, by 4 for order 2, by 16 for order 4). The higher the order, the fewer steps are needed for the same accuracy. More in the [glossary](glossary.md).
 
 ## Where to find the work
 
