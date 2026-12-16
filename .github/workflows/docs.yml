@@ -41,6 +41,8 @@ jobs:
         run: npm install -g jupyter-book
       - name: Build HTML
         run: jupyter-book build --html --strict
+      - name: Copy the stand-alone 3D animations next to the page that shows them
+        run: for d in visualizations-3d mass-spring constraints structures; do cp -r visualizations _build/html/$d/; done
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

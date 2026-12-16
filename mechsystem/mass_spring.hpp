@@ -7,6 +7,8 @@
 using namespace ASC_ode;
 
 #include <vector.hpp>
+#include <matrix.hpp>
+#include <inverse.hpp>
 using namespace nanoblas;
 
 
@@ -62,9 +64,13 @@ class MassSpringSystem
   std::vector<Spring> m_springs;
   std::vector<DistanceConstraint> m_constraints;
   Vec<D> m_gravity=0.0;
+  double m_newtonG = 0.0;   // gravitational constant G of the attraction between masses; 0 = no attraction
 public:
   void setGravity (Vec<D> gravity) { m_gravity = gravity; }
   Vec<D> getGravity() const { return m_gravity; }
+
+  void setNewtonG (double G) { m_newtonG = G; }
+  double getNewtonG() const { return m_newtonG; }
 
   Connector addFix (Fix<D> p)
   {
@@ -93,6 +99,18 @@ public:
   auto & masses() { return m_masses; } 
   auto & springs() { return m_springs; }
 
+  size_t addConstraint (DistanceConstraint c)
+  {
+    m_constraints.push_back (c);
+    m_lambda.push_back (0.0);
+    return m_constraints.size()-1;
+  }
+  auto & constraints() { return m_constraints; }
+  auto & lambdas() { return m_lambda; }
+
+  // dimension of the state: D positions per mass, then one Lagrange parameter per constraint
+  size_t stateDim() const { return D*m_masses.size() + m_constraints.size(); }
+
   void getState (VectorView<> values, VectorView<> dvalues, VectorView<> ddvalues)
   {
     auto valmat = values.range(0,D*m_masses.size()).asMatrix(m_masses.size(), D);
@@ -104,6 +122,12 @@ public:
         valmat.row(i) = m_masses[i].pos;
         dvalmat.row(i) = m_masses[i].vel;
         ddvalmat.row(i) = m_masses[i].acc;
+      }
+    for (size_t c = 0; c < m_constraints.size(); c++)   // the Lagrange parameters: no velocity and acceleration
+      {
+        values(nd+c) = m_lambda[c];
+        dvalues(nd+c) = 0.0;
+        ddvalues(nd+c) = 0.0;
       }
   }
 
@@ -119,6 +143,8 @@ public:
         m_masses[i].vel = dvalmat.row(i);
         m_masses[i].acc = ddvalmat.row(i);
       }
+    for (size_t c = 0; c < m_constraints.size(); c++)
+      m_lambda[c] = values(nd+c);
   }
 };
 
