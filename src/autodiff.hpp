@@ -25,7 +25,6 @@ namespace ASC_ode
   template <typename T = double>
   auto derivative (T v, size_t /*index*/) { return T(0); }
 
-
   // value and gradient with respect to N independent variables.
   // T can be an AutoDiff again, then we get second derivatives.
   template <size_t N, typename T = double>
@@ -118,86 +117,42 @@ namespace ASC_ode
     return result;
   }
 
-
-  // ---------------------------------------------------------------------
-  // our additions (exercise "add additional useful operators and functions")
-  // Note: a plain number must have the type T, so write 2.0 * x, not 2 * x.
-  // ---------------------------------------------------------------------
-
-  // difference: (u - v)' = u' - v'
-  template <size_t N, typename T = double>
-  AutoDiff<N, T> operator- (const AutoDiff<N, T>& a, const AutoDiff<N, T>& b)
-  {
-    AutoDiff<N, T> result(a.value() - b.value());
-    for (size_t i = 0; i < N; i++)
-      result.deriv()[i] = a.deriv()[i] - b.deriv()[i];
+  template<size_t N,class T>
+  auto operator-(const AutoDiff<N,T>& a,const AutoDiff<N,T>& b) {
+    AutoDiff<N,T> result(a.value()-b.value());
+    for(size_t i=0;i<N;i++) result.deriv()[i]=a.deriv()[i]-b.deriv()[i];
     return result;
   }
-
-  template <size_t N, typename T = double>
-  auto operator- (T a, const AutoDiff<N, T>& b) { return AutoDiff<N, T>(a) - b; }
-
-  template <size_t N, typename T = double>
-  auto operator- (const AutoDiff<N, T>& a, T b) { return a - AutoDiff<N, T>(b); }
-
-  // number times AutoDiff (the derivative of a number is zero)
-  template <size_t N, typename T = double>
-  auto operator* (T a, const AutoDiff<N, T>& b) { return AutoDiff<N, T>(a) * b; }
-
-  template <size_t N, typename T = double>
-  auto operator* (const AutoDiff<N, T>& a, T b) { return a * AutoDiff<N, T>(b); }
-
-  // quotient rule: (u / v)' = (u' v - u v') / v^2
-  template <size_t N, typename T = double>
-  AutoDiff<N, T> operator/ (const AutoDiff<N, T>& a, const AutoDiff<N, T>& b)
-  {
-    AutoDiff<N, T> result(a.value() / b.value());
-    for (size_t i = 0; i < N; i++)
-      result.deriv()[i] = (a.deriv()[i] * b.value() - a.value() * b.deriv()[i]) / (b.value() * b.value());
+  template<size_t N,class T>
+  auto operator/(const AutoDiff<N,T>& a,const AutoDiff<N,T>& b) {
+    AutoDiff<N,T> result(a.value()/b.value());
+    for(size_t i=0;i<N;i++)
+      result.deriv()[i]=(a.deriv()[i]-result.value()*b.deriv()[i])/b.value();
     return result;
   }
-
-  template <size_t N, typename T = double>
-  auto operator/ (T a, const AutoDiff<N, T>& b) { return AutoDiff<N, T>(a) / b; }
-
-  template <size_t N, typename T = double>
-  auto operator/ (const AutoDiff<N, T>& a, T b) { return a / AutoDiff<N, T>(b); }
-
-  // exp, log and cos of doubles must still be found next to the AutoDiff versions
   using std::exp;
   using std::log;
 
-  // chain rule: cos(u)' = -sin(u) u'
-  template <size_t N, typename T = double>
-  AutoDiff<N, T> cos(const AutoDiff<N, T> &a)
-  {
-    AutoDiff<N, T> result(cos(a.value()));
-    for (size_t i = 0; i < N; i++)
-      result.deriv()[i] = -sin(a.value()) * a.deriv()[i];
+  template<size_t N,class T>
+  AutoDiff<N,T> cos(const AutoDiff<N,T>& a) {
+    AutoDiff<N,T> result(cos(a.value()));
+    for(size_t i=0;i<N;i++) result.deriv()[i]=(T(-1)*sin(a.value()))*a.deriv()[i];
     return result;
   }
 
-  // chain rule: exp(u)' = exp(u) u'
-  template <size_t N, typename T = double>
-  AutoDiff<N, T> exp(const AutoDiff<N, T> &a)
-  {
-    AutoDiff<N, T> result(exp(a.value()));
-    for (size_t i = 0; i < N; i++)
-      result.deriv()[i] = exp(a.value()) * a.deriv()[i];
+  template<size_t N,class T>
+  AutoDiff<N,T> exp(const AutoDiff<N,T>& a) {
+    AutoDiff<N,T> result(exp(a.value()));
+    for(size_t i=0;i<N;i++) result.deriv()[i]=(result.value())*a.deriv()[i];
     return result;
   }
 
-  // chain rule: log(u)' = u' / u
-  template <size_t N, typename T = double>
-  AutoDiff<N, T> log(const AutoDiff<N, T> &a)
-  {
-    AutoDiff<N, T> result(log(a.value()));
-    for (size_t i = 0; i < N; i++)
-      result.deriv()[i] = a.deriv()[i] / a.value();
+  template<size_t N,class T>
+  AutoDiff<N,T> log(const AutoDiff<N,T>& a) {
+    AutoDiff<N,T> result(log(a.value()));
+    for(size_t i=0;i<N;i++) result.deriv()[i]=(T(1)/a.value())*a.deriv()[i];
     return result;
   }
-
-
-} // namespace ASC_ode
+}
 
 #endif

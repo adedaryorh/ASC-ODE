@@ -26,7 +26,11 @@ project:
     - file: cheatsheet.md
     - file: glossary.md
     - file: intro.md
+
     # more pages are added here, one page per section of the lecture notes
+    - file: chapter-17-graph-comparisons.ipynb
+    # add more pages of your user manual here, e.g.
+    # - file: timesteppers.md
 
 site:
   template: book-theme
